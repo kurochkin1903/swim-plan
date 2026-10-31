@@ -1,0 +1,872 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>План сухого плавания</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef5f9; --surface:#ffffff; --surface-2:#f4f8fb; --ink:#0c2232; --muted:#58728a; --line:#d7e4ec;
+  --accent:#0a7cc2; --accent-ink:#ffffff; --accent-soft:#e1f0fa;
+  --aqua:#0fa89a; --lane:#e2553a; --gold:#e3a000;
+  --c-legs:#0a7cc2; --c-breast:#0c9a8d; --c-arms:#d9711a; --c-core:#d23f58; --c-stretch:#7653d1; --c-warm:#62788a; --c-rest:#3a944a;
+  --hero-a:#0a5d94; --hero-b:#0a7cc2; --hero-c:#14a3b8;
+  --shadow:0 1px 2px rgba(12,34,50,.06),0 6px 18px rgba(12,34,50,.07);
+  --radius:16px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#06141e; --surface:#0d2230; --surface-2:#112a3a; --ink:#e4f0f6; --muted:#8ea9ba; --line:#1f3c50;
+    --accent:#3aa9f0; --accent-ink:#04121b; --accent-soft:#0f3550;
+    --aqua:#2cc9b9; --lane:#ff7457; --gold:#ffc23d;
+    --c-legs:#4cb0f5; --c-breast:#2fd0bf; --c-arms:#ff9d4d; --c-core:#ff6b81; --c-stretch:#a68cff; --c-warm:#97a8b4; --c-rest:#62c472;
+    --hero-a:#05263d; --hero-b:#0a4a73; --hero-c:#0b6670;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#06141e; --surface:#0d2230; --surface-2:#112a3a; --ink:#e4f0f6; --muted:#8ea9ba; --line:#1f3c50;
+  --accent:#3aa9f0; --accent-ink:#04121b; --accent-soft:#0f3550;
+  --aqua:#2cc9b9; --lane:#ff7457; --gold:#ffc23d;
+  --c-legs:#4cb0f5; --c-breast:#2fd0bf; --c-arms:#ff9d4d; --c-core:#ff6b81; --c-stretch:#a68cff; --c-warm:#97a8b4; --c-rest:#62c472;
+  --hero-a:#05263d; --hero-b:#0a4a73; --hero-c:#0b6670;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25);
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:15.5px;line-height:1.5}
+button{font:inherit;color:inherit}
+a{color:var(--accent)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+h1,h2,h3,.display{font-family:'Unbounded','Manrope',system-ui,sans-serif;letter-spacing:-.01em}
+
+/* HERO */
+.hero{position:relative;color:#fff;background:linear-gradient(155deg,var(--hero-a),var(--hero-b) 55%,var(--hero-c));padding:22px 16px 30px;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(180deg,transparent 0 46px,rgba(255,255,255,.07) 46px 48px);pointer-events:none}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:7px;background:repeating-linear-gradient(90deg,#e2553a 0 16px,#ffffff 16px 32px,#f2b705 32px 48px,#ffffff 48px 64px)}
+.hero-in{position:relative;max-width:760px;margin:0 auto}
+.eyebrow{font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+.hero h1{font-size:clamp(24px,6.4vw,34px);line-height:1.12;margin:6px 0 8px;font-weight:800}
+.hero p{margin:0;opacity:.92;max-width:52ch}
+.stats{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.stat{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:8px 12px;min-width:92px}
+.stat b{display:block;font-family:'Unbounded',sans-serif;font-size:20px;line-height:1.1}
+.stat span{font-size:12px;opacity:.9}
+.theme{position:absolute;top:0;right:0;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;cursor:pointer;font-size:17px}
+
+/* TABS */
+.tabs{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs-in{max-width:760px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding:10px 16px;scrollbar-width:none}
+.tabs-in::-webkit-scrollbar{display:none}
+.tab{white-space:nowrap;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:700;font-size:14px;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+
+main{max-width:760px;margin:0 auto;padding:16px 16px 110px}
+section[hidden]{display:none}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 16px;margin-bottom:12px}
+.card h2{font-size:18px;margin:0 0 6px}
+.card p{margin:6px 0}
+.muted{color:var(--muted)}
+.small{font-size:13.5px}
+.progress{height:10px;border-radius:99px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden;margin-top:10px}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--aqua),var(--accent));border-radius:99px;transition:width .4s}
+.prow{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:8px;font-size:13.5px}
+.linkbtn{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:13px;padding:0}
+
+/* WEEK GRID */
+.wgrid{display:grid;grid-template-columns:44px 1fr auto;gap:0;margin-top:8px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.wgrid > div{padding:8px 10px;border-bottom:1px solid var(--line);font-size:14px;display:flex;align-items:center}
+.wgrid > div:nth-last-child(-n+3){border-bottom:0}
+.wgrid .wd{font-weight:800;font-family:'Unbounded',sans-serif;font-size:12.5px;justify-content:center;background:var(--surface-2)}
+.wgrid .pool{font-weight:700;font-size:13px;color:var(--accent);white-space:nowrap;background:var(--surface-2)}
+.lvl{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;flex:0 0 9px}
+.lvl.h{background:var(--lane)}.lvl.m{background:var(--gold)}.lvl.l{background:var(--aqua)}.lvl.r{background:var(--c-rest)}.lvl.race{background:var(--accent)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:8px}
+.legend span{display:inline-flex;align-items:center}
+
+/* DAY CARDS */
+.day{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:12px;overflow:hidden}
+.day.today{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent),var(--shadow)}
+.day-head{display:flex;align-items:center;gap:12px;width:100%;padding:14px;background:none;border:0;text-align:left;cursor:pointer}
+.date{flex:0 0 54px;text-align:center;border-radius:12px;background:var(--accent-soft);padding:7px 0;line-height:1.05}
+.date .dow{display:block;font-size:11.5px;font-weight:800;color:var(--accent);text-transform:uppercase}
+.date .dnum{display:block;font-family:'Unbounded',sans-serif;font-size:20px;font-weight:800;margin:2px 0}
+.date .mon{display:block;font-size:11px;color:var(--muted)}
+.day.done .date{background:var(--c-rest)}
+.day.done .date span{color:#fff}
+.dinfo{flex:1;min-width:0}
+.when{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:2px}
+.dtitle{font-weight:800;font-size:16px;line-height:1.3}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;align-items:center}
+.chip{--cc:var(--c-warm);font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:999px;border:1px solid var(--cc);color:var(--cc);background:color-mix(in srgb,var(--cc) 12%,transparent);white-space:nowrap}
+.dur{font-size:12px;color:var(--muted);font-weight:700;margin-left:2px}
+.badge{display:inline-block;font-size:11px;font-weight:800;background:var(--accent);color:var(--accent-ink);border-radius:6px;padding:1px 7px;margin-bottom:4px}
+.chev{font-size:26px;color:var(--muted);transition:transform .2s;line-height:1}
+.day.open .chev{transform:rotate(90deg)}
+.day-body{display:none;padding:0 14px 16px}
+.day.open .day-body{display:block}
+.dintro{margin:0 0 4px;color:var(--muted);font-size:14px}
+.block{border-top:1px dashed var(--line);padding-top:12px;margin-top:12px}
+.block h4{margin:0;font-size:15px;font-weight:800}
+.bmeta{font-size:13px;color:var(--muted);margin:2px 0 6px}
+.exl{list-style:none;margin:0;padding:0}
+.ex{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.ex:last-child{border-bottom:0}
+.chk{position:relative;flex:0 0 24px;height:24px;cursor:pointer}
+.chk input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.chk span{position:absolute;inset:0;border:2px solid var(--line);border-radius:7px;background:var(--surface-2);transition:.15s}
+.chk input:checked + span{background:var(--c-rest);border-color:var(--c-rest)}
+.chk input:checked + span::after{content:"";position:absolute;left:7px;top:2px;width:6px;height:12px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.chk input:focus-visible + span{outline:2px solid var(--accent);outline-offset:2px}
+.ex-name{flex:1;min-width:0;text-align:left;background:none;border:0;padding:0;font-weight:650;cursor:pointer;text-decoration:underline dotted var(--muted);text-underline-offset:4px;line-height:1.35}
+.ex.checked .ex-name{opacity:.5;text-decoration:line-through}
+.dose{font-weight:800;font-size:13.5px;color:var(--accent);text-align:right;max-width:46%;font-variant-numeric:tabular-nums}
+.tip{font-size:13.5px;background:var(--surface-2);border-left:3px solid var(--gold);padding:8px 10px;border-radius:8px;margin-top:8px}
+.tbtn{margin-top:10px;width:100%;padding:10px;border-radius:12px;border:1px solid var(--lane);background:color-mix(in srgb,var(--lane) 10%,transparent);color:var(--lane);font-weight:800;cursor:pointer}
+.done-btn{margin-top:14px;width:100%;padding:12px;border-radius:12px;border:0;background:var(--accent);color:var(--accent-ink);font-weight:800;cursor:pointer}
+.day.done .done-btn{background:var(--surface-2);color:var(--muted);border:1px solid var(--line)}
+
+/* LIBRARY */
+.filters{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.fchip{white-space:nowrap;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:700;font-size:13px;cursor:pointer}
+.fchip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.lcard{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;box-shadow:var(--shadow)}
+.lcard b{display:block;font-size:15px;line-height:1.3;margin-bottom:6px}
+.lcard p{margin:6px 0 0;font-size:13px;color:var(--muted)}
+
+/* VIDEOS */
+.vgroup h3{font-size:15px;margin:18px 0 8px}
+.vgroup:first-child h3{margin-top:4px}
+.vitem{display:flex;gap:12px;align-items:flex-start;padding:12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-bottom:8px;text-decoration:none;color:var(--ink);box-shadow:var(--shadow)}
+.vitem .ic{flex:0 0 36px;height:36px;border-radius:10px;display:grid;place-items:center;color:#fff;font-size:14px;background:var(--lane)}
+.vitem .ic.rt{background:#1d2d3a}
+.vitem .ic.web{background:var(--accent)}
+.vitem b{display:block;line-height:1.3}
+.vitem .src{font-size:12.5px;color:var(--muted);font-weight:700}
+.vitem .d{font-size:13px;color:var(--muted);margin-top:3px}
+.vnote{font-size:13px;color:var(--muted);margin:-2px 0 8px}
+
+/* RULES */
+.rules{counter-reset:r}
+.rule{display:flex;gap:12px;align-items:flex-start}
+.rule::before{counter-increment:r;content:counter(r);flex:0 0 30px;height:30px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-weight:800;display:grid;place-items:center;font-family:'Unbounded',sans-serif;font-size:13px}
+.rule b{display:block}
+.rule p{margin:2px 0 0;font-size:14px;color:var(--muted)}
+.kit{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.kit span{font-size:13px;font-weight:700;padding:5px 10px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line)}
+
+/* SHEET */
+.overlay{position:fixed;inset:0;background:rgba(3,14,22,.55);display:none;z-index:60;align-items:flex-end;justify-content:center}
+.overlay.show{display:flex}
+.sheet{background:var(--surface);width:100%;max-width:760px;max-height:90vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 18px calc(26px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.25);animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}
+@media (min-width:720px){.overlay{align-items:center}.sheet{border-radius:22px;max-height:84vh}}
+.sheet-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.sheet h3{font-size:20px;margin:0;line-height:1.25}
+.close{flex:0 0 36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--surface-2);cursor:pointer;font-size:15px}
+.sheet h5{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:16px 0 6px}
+.sheet ol,.sheet ul{margin:0;padding-left:20px}
+.sheet li{margin:4px 0}
+.why{background:var(--accent-soft);border-radius:12px;padding:10px 12px;margin:12px 0 0;font-size:14.5px}
+.var{display:grid;gap:6px;font-size:14px;margin-top:12px;background:var(--surface-2);border-radius:12px;padding:10px 12px}
+.vbtn{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:var(--ink);background:var(--surface-2);margin-top:8px;font-weight:700;font-size:14.5px}
+.play{flex:0 0 28px;height:28px;border-radius:8px;display:grid;place-items:center;color:#fff;font-size:11px;background:var(--lane)}
+.play.rt{background:#1d2d3a}
+.play.yt{background:#d93025}
+
+/* TIMER */
+.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:40;background:var(--lane);color:#fff;border:0;border-radius:999px;padding:12px 18px;font-weight:800;box-shadow:0 6px 18px rgba(226,85,58,.4);cursor:pointer}
+.tface{text-align:center;border-radius:18px;padding:18px 12px;margin-top:12px;background:var(--surface-2);border:1px solid var(--line);transition:background .25s}
+.tface.work{background:color-mix(in srgb,var(--lane) 18%,var(--surface))}
+.tface.rest{background:color-mix(in srgb,var(--aqua) 18%,var(--surface))}
+.tface.prep{background:color-mix(in srgb,var(--gold) 20%,var(--surface))}
+.tphase{font-weight:800;letter-spacing:.1em;text-transform:uppercase;font-size:13px}
+.ttime{font-family:'Unbounded',sans-serif;font-size:64px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums;margin:4px 0}
+.tround{font-size:14px;color:var(--muted);font-weight:700}
+.tset{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.tset label{font-size:12px;font-weight:700;color:var(--muted)}
+.tset input{width:100%;margin-top:4px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:800;font-size:16px}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tctl{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-top:12px}
+.tctl button{padding:13px;border-radius:12px;border:0;font-weight:800;cursor:pointer}
+.tgo{background:var(--accent);color:var(--accent-ink)}
+.treset{background:var(--surface-2);border:1px solid var(--line)!important}
+
+footer{max-width:760px;margin:0 auto;padding:0 16px 120px;color:var(--muted);font-size:12.5px;text-align:center}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-in">
+    <button class="theme" id="themeBtn" aria-label="Сменить тему">◐</button>
+    <div class="eyebrow">Сухое плавание · ноябрь 2026</div>
+    <h1>План тренировок дома</h1>
+    <p>Главный акцент — ноги и кроль. Плюс пресс, сильные руки, брасс и гибкость. Нажимай на упражнение — откроется описание и видео.</p>
+    <div class="stats">
+      <div class="stat"><b>8</b><span>дней без бассейна</span></div>
+      <div class="stat"><b>7</b><span>дней обычной недели</span></div>
+      <div class="stat"><b id="exCount">60</b><span>упражнений</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Разделы">
+  <div class="tabs-in" role="tablist">
+    <button class="tab" role="tab" data-tab="w1" aria-selected="true">1–8 ноября</button>
+    <button class="tab" role="tab" data-tab="wk" aria-selected="false">Обычная неделя</button>
+    <button class="tab" role="tab" data-tab="lib" aria-selected="false">Упражнения</button>
+    <button class="tab" role="tab" data-tab="vid" aria-selected="false">Видео и курсы</button>
+    <button class="tab" role="tab" data-tab="rules" aria-selected="false">Правила</button>
+  </div>
+</nav>
+
+<main>
+  <section id="tab-w1">
+    <div class="card">
+      <h2>Неделя без бассейна</h2>
+      <p>Воды нет — значит, время подтянуть то, на что в сезон не хватает сил: мощь ног для старта и поворотов, пресс, плечи, брасс и растяжку. 6 полноценных тренировок по ~50 минут, 1 день восстановления и спокойное воскресенье перед возвращением в воду.</p>
+      <div class="prow"><span><b id="p1done">0</b> из 8 дней выполнено</span><button class="linkbtn" data-reset="p1">сбросить отметки</button></div>
+      <div class="progress"><i id="p1bar"></i></div>
+    </div>
+    <div id="p1list"></div>
+  </section>
+
+  <section id="tab-wk" hidden>
+    <div class="card">
+      <h2>Обычная неделя (с 9 ноября)</h2>
+      <p>Бассейн пн–пт в 19:30 — главное. Домашняя тренировка короткая и не должна «съедать» силы на воду: силовая — после школы, минимум за 3 часа до бассейна, лёгкая — утром. Чем ближе к субботе, тем легче.</p>
+      <div class="wgrid" id="wgrid"></div>
+      <div class="legend">
+        <span><i class="lvl h"></i>тяжёлая</span><span><i class="lvl m"></i>средняя</span><span><i class="lvl l"></i>лёгкая</span><span><i class="lvl race"></i>старты</span><span><i class="lvl r"></i>отдых</span>
+      </div>
+      <div class="prow"><span class="muted">Отметки можно сбрасывать каждую неделю</span><button class="linkbtn" data-reset="p2">сбросить неделю</button></div>
+    </div>
+    <div id="p2list"></div>
+  </section>
+
+  <section id="tab-lib" hidden>
+    <div class="filters" id="filters"></div>
+    <div class="grid" id="libgrid"></div>
+  </section>
+
+  <section id="tab-vid" hidden>
+    <div class="card small">
+      Видео — по ссылкам: нажми, и откроется YouTube, RuTube или сайт. Если какое-то видео удалят или YouTube грузится плохо — в карточке каждого упражнения есть кнопки поиска сразу на YouTube и на RuTube.
+    </div>
+    <div id="vidlist"></div>
+  </section>
+
+  <section id="tab-rules" hidden>
+    <div class="card">
+      <h2>Что понадобится</h2>
+      <div class="kit">
+        <span>Коврик или ковёр</span><span>Диван или устойчивый стул</span><span>Стена</span><span>Полотенце</span><span>2 бутылки воды по 0,5 л</span><span>Резинка-эспандер (лента, средняя) — очень желательно</span><span>Турник — если есть</span><span>Таймер — есть в этом файле</span>
+      </div>
+    </div>
+    <div class="card rules" id="rules"></div>
+    <div class="card small muted">
+      Как пользоваться: нажми на день — раскроется тренировка. Нажми на название упражнения — описание, техника и видео. Галочки сохраняются на этом устройстве, если открывать файл в обычном браузере (Chrome, Safari, Яндекс).
+    </div>
+  </section>
+</main>
+
+<footer>Составлено с помощью Claude. План — дополнение к тренировкам, он не заменяет тренера и врача.</footer>
+
+<button class="fab" id="fab">⏱ Таймер</button>
+
+<div class="overlay" id="exOverlay" role="dialog" aria-modal="true" aria-label="Упражнение"><div class="sheet" id="exSheet"></div></div>
+
+<div class="overlay" id="tOverlay" role="dialog" aria-modal="true" aria-label="Таймер">
+  <div class="sheet">
+    <div class="sheet-top"><h3>Интервальный таймер</h3><button class="close" data-close="tOverlay" aria-label="Закрыть">✕</button></div>
+    <div class="tface" id="tface">
+      <div class="tphase" id="tphase">Готов</div>
+      <div class="ttime" id="ttime">0:40</div>
+      <div class="tround" id="tround">Раунд 0 из 7</div>
+    </div>
+    <div class="presets" id="presets"></div>
+    <div class="tset">
+      <label>Работа, с<input type="number" id="tw" min="5" max="600" value="40" inputmode="numeric"></label>
+      <label>Отдых, с<input type="number" id="tr" min="0" max="600" value="20" inputmode="numeric"></label>
+      <label>Раундов<input type="number" id="tn" min="1" max="50" value="7" inputmode="numeric"></label>
+    </div>
+    <div class="tctl"><button class="tgo" id="tgo">Старт</button><button class="treset" id="treset">Сброс</button></div>
+    <p class="small muted" style="margin-top:10px">Перед стартом 5 секунд на подготовку. Звуковой сигнал — смена фазы, короткие «пики» — последние 3 секунды.</p>
+  </div>
+</div>
+
+<script>
+/* ================== ДАННЫЕ ================== */
+const CAT = {
+  legs:{t:"Ноги · кроль",c:"var(--c-legs)"},
+  breast:{t:"Брасс",c:"var(--c-breast)"},
+  arms:{t:"Руки · плечи",c:"var(--c-arms)"},
+  core:{t:"Пресс",c:"var(--c-core)"},
+  stretch:{t:"Гибкость",c:"var(--c-stretch)"},
+  warm:{t:"Разминка",c:"var(--c-warm)"},
+  rest:{t:"Восстановление",c:"var(--c-rest)"}
+};
+
+const EX = {
+/* --- Разминка --- */
+w_joints:{n:"Суставная разминка",c:"warm",w:"Готовит суставы к нагрузке и снижает риск травм.",
+  h:["Сверху вниз: наклоны и повороты головы, круги плечами, локтями, кистями.","Наклоны и вращения корпуса, круги тазом.","Круги коленями, вращения стоп.","Каждое движение 8–10 раз, плавно."],
+  k:["Без рывков, особенно шеей."],q:"суставная разминка перед тренировкой"},
+w_arms:{n:"Махи руками как в кроле",c:"warm",w:"Разогревает плечи — главный «мотор» пловца.",
+  h:["Стоя, руки по очереди как в кроле: 20 вперёд, 20 назад.","Потом обе руки вместе, как баттерфляй, по 10.","В конце «обними себя» — широкие хлопки по лопаткам 10 раз."],
+  k:["Начинай с маленькой амплитуды, постепенно увеличивай."],q:"махи руками разминка пловца"},
+w_jacks:{n:"Прыжки «звёздочка»",c:"warm",w:"Поднимает пульс и разогревает всё тело.",
+  h:["Прыжок — ноги врозь, руки через стороны вверх.","Прыжок — ноги вместе, руки вниз.","Средний темп."],
+  k:["Приземляйся мягко, на носки."],q:"прыжки звездочка техника"},
+w_legswing:{n:"Махи ногами",c:"warm",w:"Раскрывает тазобедренные суставы — для удара в кроле и толчка в брассе.",
+  h:["Держись рукой за стену.","10 махов прямой ногой вперёд-назад.","10 махов в стороны перед собой.","Поменяй ногу."],
+  k:["Корпус ровный, не раскачивайся."],q:"махи ногами разминка"},
+w_inchworm:{n:"Гусеница",c:"warm",w:"Разогревает плечи, заднюю поверхность бёдер и пресс одновременно.",
+  h:["Встань, наклонись и поставь ладони на пол (колени можно чуть согнуть).","Переступай руками вперёд до планки.","Задержись на секунду, вернись руками к стопам и встань."],
+  k:["В планке поясница не провисает."],q:"упражнение гусеница inchworm"},
+w_lunge_twist:{n:"Выпад с поворотом корпуса",c:"warm",w:"Разогревает бёдра и грудной отдел — помогает вращению корпуса в кроле.",
+  h:["Шаг вперёд в выпад.","Поверни корпус в сторону передней ноги, руки в стороны.","Вернись и поменяй ногу."],
+  k:["Колено передней ноги смотрит вперёд, не внутрь."],q:"выпад с поворотом корпуса"},
+
+/* --- Ноги · кроль, старт, повороты --- */
+squat:{n:"Приседания",c:"legs",w:"База для толчка от стенки на поворотах.",
+  h:["Стопы на ширине плеч, носки чуть наружу.","Садись, как на стул: таз назад, спина ровная.","Опустись до параллели бёдер с полом.","Встань, отталкивая пол всей стопой."],
+  k:["Колени идут по линии носков, не заваливаются внутрь.","Пятки не отрываются от пола."],
+  e:"Приседай на стул и вставай.",x:"Пауза 2 с внизу или медленное опускание за 3 с.",q:"приседания правильная техника"},
+jump_squat:{n:"Прыжки из приседа «в стрелочку»",c:"legs",w:"Взрыв для старта и поворота. Руки в стрелочке в полёте — привычка к обтекаемому положению.",
+  h:["Присядь (бёдра чуть выше параллели), руки отведи назад.","Мощно выпрыгни вверх, в полёте сложи руки «стрелочкой» над головой.","Приземлись мягко: носки → вся стопа, и сразу в присед.","Каждый прыжок — на максимум высоты."],
+  k:["Прыжки стали ниже — подход закончен. Качество важнее количества.","Приземление мягкое, колени не уходят внутрь."],
+  e:"Без прыжка: быстро вставай из приседа на носки.",x:"Пауза 2 с в приседе перед прыжком — как на тумбочке.",q:"прыжки из приседа техника"},
+broad_jump:{n:"Прыжок в длину с места",c:"legs",w:"Тренирует старт: учит лететь вперёд, а не падать вниз.",
+  h:["Стопы на ширине плеч, полуприсед, замах руками назад.","Мощный толчок вперёд-вверх, руки выбрось вперёд.","Приземлись мягко на обе ноги и удержи равновесие 2 с.","Вернись пешком — это и есть отдых."],
+  k:["Отметь лучший результат и пытайся его побить.","Нужно 2–3 метра свободного места и нескользкий пол."],
+  q:"прыжок в длину с места техника",v:[{t:"Broad Jumps — прыжок в длину (англ.)",u:"https://www.youtube.com/watch?v=c6Etg7bpFfI"}]},
+bulgarian:{n:"Болгарские выпады",c:"legs",w:"Сила каждой ноги отдельно — убирает разницу между «сильной» и «слабой» ногой.",
+  h:["Встань спиной к дивану, на большой шаг впереди.","Поставь носок задней ноги на сиденье.","Опускайся, пока переднее бедро не станет почти параллельно полу.","Поднимайся за счёт передней ноги."],
+  k:["Корпус чуть наклонён вперёд, спина ровная.","Колено передней ноги не уходит внутрь."],
+  e:"Обычные выпады назад.",x:"Медленно вниз за 3 с или бутылки с водой в руках.",q:"болгарские выпады техника"},
+jump_lunge:{n:"Выпады в прыжке",c:"legs",w:"Взрывная сила и выносливость ног — как быстрая работа ногами на финише.",
+  h:["Встань в выпад.","Выпрыгни вверх и в воздухе поменяй ноги.","Мягко приземлись сразу в выпад."],
+  k:["Приземление стало «жёстким» или устали колени — переходи на выпады шагом."],
+  e:"Выпады со сменой ног шагом.",q:"выпады в прыжке техника"},
+wall_sit:{n:"Стульчик у стены",c:"legs",w:"Выносливость бёдер — ноги не «забиваются» к концу дистанции.",
+  h:["Спиной к стене, сползи вниз до угла 90° в коленях.","Руки можно поднять стрелочкой вдоль стены — заодно тянутся плечи.","Держи заданное время и дыши ровно."],
+  k:["Колени над стопами, не выходят вперёд."],
+  e:"Угол в коленях чуть больше 90°.",x:"Поочерёдно отрывай одну стопу от пола на 5 с.",q:"упражнение стульчик у стены"},
+calf:{n:"Подъёмы на носки",c:"legs",w:"Сильные икры и голеностоп — хлёсткий удар стопой в кроле и толчок с тумбочки.",
+  h:["Встань носками на край ступеньки, пятки свисают.","Держись рукой за стену.","Поднимись на носок как можно выше, пауза 1 с, медленно опусти пятку ниже края.","Делай на одной ноге (тяжело — на двух)."],
+  k:["Полная амплитуда важнее скорости."],
+  e:"На двух ногах, на полу.",q:"подъемы на носки на одной ноге со ступеньки"},
+glute_bridge:{n:"Ягодичный мост на одной ноге",c:"legs",w:"Ягодицы и задняя поверхность бедра — удар ногой в кроле идёт от бедра, а не от колена.",
+  h:["Лёжа на спине, одна нога согнута, вторая вытянута.","Толкнись пяткой и подними таз до прямой линии плечи–таз–колено.","Пауза 1 с наверху, медленно опусти."],
+  k:["Не прогибай поясницу — работают ягодицы."],
+  e:"На двух ногах.",x:"Пауза 3 с наверху.",q:"ягодичный мост на одной ноге"},
+flutter_back:{n:"Ножницы лёжа на спине",c:["legs","core"],w:"Тот же ритм, что удар ногами в кроле, плюс пресс всё время в напряжении.",
+  h:["Лёжа на спине, руки под ягодицами или стрелочкой за головой.","Прижми поясницу к полу, прямые ноги подними на 15–20 см.","Быстрые короткие махи вверх-вниз от бедра, носки вытянуты."],
+  k:["Поясница отрывается от пола — подними ноги выше.","Колени почти прямые, стопы расслаблены."],
+  e:"Ноги выше, под 45°.",x:"Руки в стрелочке, плечи оторваны от пола.",q:"ножницы лежа на спине упражнение"},
+flutter_prone:{n:"Ножницы лёжа на животе",c:"legs",w:"Имитация удара ногами в кроле: сила удара — от ягодиц и задней поверхности бедра.",
+  h:["Ляг животом на край кровати или дивана так, чтобы ноги от таза были свободны (или просто на пол).","Держись руками за край или вытяни их стрелочкой.","Подними прямые ноги до линии корпуса и работай как в кроле: быстро, коротко, от бедра."],
+  k:["Носки вытянуты и чуть повёрнуты внутрь — как в воде.","Колено сгибается совсем немного, движение идёт от бедра."],
+  x:"Работай дольше или в более быстром темпе.",q:"сухое плавание работа ног кролем лежа на скамейке"},
+
+/* --- Брасс --- */
+breast_kick_prone:{n:"Ноги брассом лёжа на животе",c:"breast",w:"Ставит правильную траекторию толчка — это и есть прокачка брасса.",
+  h:["Ляг животом на диван или скамейку, ноги свободны (или на пол).","Подтяни пятки к ягодицам, колени примерно на ширине таза.","Разверни стопы носками наружу — «крючок».","Мощно оттолкнись по дуге назад и сведи ноги вместе, носки вытянуты.","Пауза 1 с — это «скольжение»."],
+  k:["Колени не шире таза: толкают стопы и голени.","Попроси брата слегка давить ладонями на стопы — появится сопротивление, как у воды."],
+  q:"имитация движений ногами брассом на суше",v:[{t:"Брасс: имитация ног на суше (статья, «Плавать просто»)",u:"https://swimsimple.ru/howtoswim/brass/"}]},
+breast_kick_back:{n:"Ноги брассом сидя",c:"breast",w:"Видишь свои стопы — легко контролировать «крючок» и симметрию.",
+  h:["Сядь на пол, откинься на локти.","Подтяни пятки, разверни носки наружу.","Выпрями ноги по дуге и сведи их вместе, носки вытяни.","Медленно, следи, чтобы ноги двигались одинаково."],
+  k:["Симметрия важнее скорости."],q:"ноги брассом сидя упражнение"},
+sumo:{n:"Приседания плие (широкие)",c:"breast",w:"Внутренняя поверхность бедра и ягодицы — мощность толчка в брассе.",
+  h:["Стопы широко, носки развёрнуты наружу.","Приседай: колени уходят строго по линии носков.","Спина прямая, внизу пауза 1 с."],
+  k:["Колени не заваливаются внутрь."],x:"Выпрыгивание из плие.",q:"приседания плие техника"},
+lateral_lunge:{n:"Боковые выпады",c:"breast",w:"Сила и растяжка приводящих мышц — защищает колени брассиста.",
+  h:["Широкая стойка.","Перенеси вес на одну ногу, сгибая её; вторая остаётся прямой.","Таз назад, спина ровная. Вернись и в другую сторону."],
+  k:["Пятки не отрываются."],q:"боковые выпады техника"},
+frog_jump:{n:"Прыжки «лягушкой»",c:"breast",w:"Взрывной толчок ногами — как в брассе и на старте.",
+  h:["Глубокий широкий присед, руки касаются пола.","Прыжок вперёд-вверх, руки вперёд.","Мягкое приземление сразу в присед."],
+  k:["Мало повторений, но каждое мощно.","Колени ноют — убери это упражнение."],q:"прыжки лягушкой техника"},
+adductor:{n:"Приведение бедра лёжа на боку",c:"breast",w:"Внутренняя поверхность бедра — финальное сведение ног в брассе и защита колена.",
+  h:["Ляг на бок. Верхнюю ногу согни и поставь стопу перед нижней ногой.","Нижнюю прямую ногу поднимай вверх и медленно опускай."],
+  k:["Движение небольшое, медленное, без рывков."],x:"Пауза 2 с наверху.",q:"приведение бедра лежа на боку"},
+copenhagen:{n:"Копенгагенская планка с колена",c:"breast",w:"Укрепляет приводящие мышцы — одна из лучших защит паха и колена у брассистов.",
+  h:["Ляг на бок, верхнее колено положи на край дивана.","Опирайся на локоть.","Подними таз, чтобы тело было прямым.","Держи время, затем другая сторона."],
+  k:["Тяжело — держи 10 с.","Никакой боли в колене."],q:"копенгагенская планка с колена"},
+
+/* --- Руки, плечи, спина --- */
+pushup:{n:"Отжимания",c:"arms",w:"Грудь, плечи, трицепс — сила гребка и отталкивания.",
+  h:["Ладони чуть шире плеч, тело прямое от головы до пяток.","Опустись, пока грудь почти не коснётся пола; локти под ~45° к телу.","Отожмись полностью."],
+  k:["Поясница не провисает.","Лучше меньше, но с полной амплитудой."],
+  e:"С колен или от дивана.",x:"Опускание за 3 с или ноги на диване.",q:"отжимания правильная техника"},
+pushup_narrow:{n:"Узкие отжимания",c:"arms",w:"Трицепс — он «дожимает» воду в конце гребка кролем.",
+  h:["Ладони под плечами или чуть уже.","Локти идут назад вдоль корпуса.","Опустись и отожмись."],
+  e:"С колен.",q:"узкие отжимания на трицепс"},
+dips:{n:"Обратные отжимания от дивана",c:"arms",w:"Трицепс — финал гребка, когда рука выталкивает воду назад к бедру.",
+  h:["Сядь на край дивана или устойчивого стула, ладони рядом с тазом.","Сдвинь таз вперёд, ноги согнуты (сложнее — прямые).","Сгибай локти до 90° и выпрямляй."],
+  k:["Локти смотрят назад, не в стороны.","Плечи не поднимаются к ушам. Ноет плечо — не опускайся так низко."],q:"обратные отжимания от скамьи"},
+pike:{n:"Отжимания «домиком»",c:"arms",w:"Плечи — движение над головой, как вынос руки и стрелочка.",
+  h:["Встань в «домик»: руки и ноги на полу, таз высоко.","Сгибай локти, опуская макушку к полу между ладонями.","Отожмись обратно."],
+  e:"Меньше амплитуда.",x:"Ноги на диване.",q:"пайк отжимания техника"},
+superman_swim:{n:"«Пловец» лёжа на животе",c:"arms",w:"Мышцы спины и задняя часть плеч — держат осанку и обтекаемое положение.",
+  h:["Лёжа на животе, руки вперёд.","Приподними руки, грудь и ноги на пару сантиметров.","Работай руками и ногами поочерёдно, как в кроле, не касаясь пола."],
+  k:["Смотри в пол — шея на одной линии со спиной."],q:"упражнение пловец лежа на животе"},
+ytw:{n:"Буквы Y–T–W лёжа",c:"arms",w:"Укрепляет мышцы лопаток — главная профилактика «плеча пловца».",
+  h:["Лёжа на животе, лоб на сложенном полотенце.","Y: руки вперёд под углом, большие пальцы вверх — подними и опусти.","T: руки в стороны — подними и опусти.","W: локти согнуты — своди лопатки, поднимая локти."],
+  k:["Движение маленькое: работают лопатки, а не поясница.","Пауза 1 с наверху."],
+  x:"Бутылки 0,5 л в руках.",q:"упражнение Y T W для лопаток",v:[{t:"I, Y, T — упражнение для лопаток (англ.)",u:"https://www.youtube.com/watch?v=BK86P9qPz_A"}]},
+band_pull:{n:"Сухое плавание: гребок с резиной",c:"arms",w:"Главное упражнение сухого плавания — повторяет гребок кролем с «высоким локтем».",
+  h:["Закрепи резинку за ручку закрытой двери на уровне пояса или за ножку дивана.","Отойди, чтобы резинка натянулась; наклонись вперёд почти горизонтально, ноги чуть согнуты.","Рука вытянута вперёд: «поставь» локоть высоко, предплечье опусти вниз — это захват.","Протяни ладонь назад до бедра, как в кроле, и медленно верни.","Поочерёдно руками или обеими сразу."],
+  k:["Локоть выше кисти в начале гребка — будто перекидываешь руку через бочку.","Нет резины — то же движение медленно с бутылками 0,5 л."],
+  q:"сухое плавание с резиной кроль техника"},
+band_er:{n:"Наружная ротация плеча с резиной",c:"arms",w:"Вращательная манжета плеча — защищает плечо на длинных тренировках.",
+  h:["Возьми резинку двумя руками, локти прижаты к бокам и согнуты под 90°.","Разводи предплечья в стороны, сводя лопатки; локти не отрываются от корпуса.","Медленно верни."],
+  k:["Лёгкая резинка, много повторений, медленно."],
+  e:"Без резины: лёжа на боку с бутылкой 0,5 л.",q:"наружная ротация плеча с резинкой",v:[{t:"«No money» с резиной — то же движение (англ.)",u:"https://www.youtube.com/watch?v=HSRfN8xksZ0"}]},
+plank_tap:{n:"Планка с касанием плеч",c:["arms","core"],w:"Плечи и стабильный корпус: тело не «виляет», как в воде на вдохе.",
+  h:["Планка на прямых руках, ноги чуть шире плеч.","Поочерёдно касайся рукой противоположного плеча.","Таз не раскачивается."],
+  e:"С колен.",q:"планка с касанием плеч"},
+pullup:{n:"Подтягивания (если есть турник)",c:"arms",w:"Широчайшие — главные мышцы гребка.",
+  h:["Хват сверху чуть шире плеч.","Подтянись, пока подбородок не окажется над перекладиной.","Медленно опустись до прямых рук."],
+  k:["Без раскачки."],e:"Негативы: запрыгни наверх и опускайся 3–5 с.",q:"подтягивания техника для начинающих"},
+
+/* --- Пресс и кор --- */
+plank:{n:"Планка на локтях",c:"core",w:"Держит корпус прямым в воде — меньше сопротивления.",
+  h:["Локти под плечами, тело — прямая линия.","Втяни живот, сожми ягодицы.","Держи время и дыши."],
+  k:["Таз не поднимается и не провисает."],x:"Подними одну ногу или вытяни руки вперёд (длинная планка).",q:"планка на локтях техника"},
+side_plank:{n:"Боковая планка",c:"core",w:"Косые мышцы — для вращения корпуса в кроле.",
+  h:["Лёжа на боку, локоть под плечом.","Подними таз — прямая линия от головы до стоп.","Держи, потом другая сторона."],
+  e:"С опорой на нижнее колено.",x:"Подними верхнюю ногу.",q:"боковая планка техника"},
+hollow:{n:"«Лодочка» на спине",c:"core",w:"Это стрелочка на суше: учит держать тело как струну после старта и поворота.",
+  h:["Лёжа на спине, руки стрелочкой за головой.","Поясница прижата к полу.","Подними плечи и ноги на 15–20 см — тело как банан.","Держи время."],
+  k:["Поясница отрывается — согни колени или подними ноги выше."],
+  e:"Колени согнуты, руки вдоль тела.",q:"упражнение лодочка на спине hollow body"},
+hollow_rock:{n:"Перекаты в «лодочке»",c:"core",w:"Усложнённая лодочка: пресс держит форму в движении.",
+  h:["Прими положение «лодочки».","Раскачивайся вперёд-назад, не теряя форму."],q:"hollow rock упражнение"},
+arch:{n:"«Лодочка» на животе",c:"core",w:"Мышцы спины — противовес прессу и ровная осанка.",
+  h:["Лёжа на животе, руки стрелочкой.","Подними руки, грудь и ноги и держи."],
+  k:["Смотри в пол, шею не запрокидывай."],q:"лодочка на животе упражнение"},
+bicycle:{n:"Велосипед",c:"core",w:"Косые мышцы и вращение корпуса, как в кроле.",
+  h:["Лёжа на спине, руки за головой, поясница прижата.","Тянись локтем к противоположному колену, другую ногу выпрямляй.","Медленно и под контролем."],
+  k:["Не тяни голову руками."],q:"упражнение велосипед на пресс"},
+leg_raise:{n:"Подъёмы прямых ног",c:"core",w:"Нижний пресс — ноги держатся высоко у поверхности воды.",
+  h:["Лёжа на спине, руки под ягодицами.","Подними прямые ноги до вертикали.","Медленно опусти, не касаясь пола."],
+  k:["Поясница прижата."],e:"С согнутыми коленями.",q:"подъем прямых ног лежа"},
+dead_bug:{n:"«Мёртвый жук»",c:"core",w:"Учит держать корпус, пока руки и ноги работают отдельно — как при плавании.",
+  h:["Лёжа на спине, руки вверх, ноги согнуты под 90°.","Опусти правую руку за голову и левую ногу вперёд, почти до пола.","Вернись и поменяй стороны."],
+  k:["Поясница всё время прижата.","Медленно, на опускании — выдох."],q:"упражнение мертвый жук"},
+climber:{n:"Альпинист",c:"core",w:"Пресс, ноги и выносливость — разгоняет пульс.",
+  h:["Планка на прямых руках.","Быстро подтягивай колени к груди поочерёдно."],
+  k:["Таз не поднимай высоко."],q:"альпинист упражнение техника"},
+vup:{n:"Складка",c:"core",w:"Весь пресс; похоже на группировку в кувырке на повороте.",
+  h:["Лёжа на спине, руки стрелочкой.","Одновременно подними руки и ноги, коснись носков.","Медленно вернись."],
+  e:"С согнутыми ногами.",q:"упражнение складка на пресс"},
+streamline_crunch:{n:"Скручивания в стрелочке",c:"core",w:"Пресс работает, пока руки держат стрелочку — как в скольжении.",
+  h:["Лёжа на спине, колени согнуты, руки стрелочкой над головой, уши зажаты.","Поднимай лопатки от пола, не разжимая стрелочку."],q:"скручивания с руками вверх"},
+russian_twist:{n:"Русские скручивания",c:"core",w:"Косые мышцы — вращение корпуса.",
+  h:["Сидя, корпус немного откинут назад, ноги на полу или приподняты.","Поворачивай корпус влево-вправо, касаясь пола руками."],
+  k:["Поворачивается грудь, а не только руки."],q:"русские скручивания техника"},
+two_point_plank:{n:"Планка «крест»",c:"core",w:"Баланс и стабильность — как вытяжение руки вперёд в кроле.",
+  h:["Планка на прямых руках.","Подними правую руку вперёд и левую ногу назад, задержись 2 с.","Поменяй стороны."],
+  k:["Таз не заваливается в сторону."],q:"планка с подъемом руки и ноги"},
+
+/* --- Восстановление --- */
+cardio_easy:{n:"Лёгкое кардио",c:"rest",w:"Разгоняет кровь и ускоряет восстановление.",
+  h:["Быстрая прогулка, лёгкий бег или велосипед.","Темп такой, чтобы можно было разговаривать."],q:"легкая пробежка восстановление"},
+
+/* --- Гибкость --- */
+s_ankle:{n:"Сидя на пятках (подъём стопы)",c:"stretch",w:"Гибкий голеностоп = сильный удар ногами в кроле. Один из самых важных пунктов.",
+  h:["Встань на колени, носки вытянуты, подъём стопы на полу.","Сядь на пятки.","Если легко — немного приподними колени от пола руками."],
+  k:["Тянет по передней стороне голени и стопы — так и нужно.","Больно колену — подложи подушку или прекрати."],
+  q:"растяжка голеностопа для пловцов",v:[{t:"Развитие гибкости голеностопа (RuTube, 13 мин)",u:"https://rutube.ru/video/33766ce60effe9c7799cb1f75bcf289a/"}]},
+s_ankle_dorsi:{n:"Растяжка икры у стены",c:"stretch",w:"Брассу нужен «крючок» стопы — тянет икру и ахилл.",
+  h:["Упрись руками в стену, одна нога сзади прямая, пятка на полу.","Подайся вперёд до натяжения в икре.","Потом согни заднее колено — потянется ахилл."],q:"растяжка икроножной мышцы у стены"},
+s_shoulder_door:{n:"Растяжка груди в дверном проёме",c:"stretch",w:"Раскрывает грудь: плечи не «закругляются», гребок длиннее.",
+  h:["Предплечья на косяки двери, локти на уровне плеч.","Шагни вперёд до натяжения в груди."],
+  q:"растяжка грудных мышц в дверном проеме",v:[{t:"Растяжка верхней части тела за 6 минут (SwimRocket)",u:"https://www.youtube.com/watch?v=woqT-FzLMls"}]},
+s_lat:{n:"Рука за голову",c:"stretch",w:"Трицепс и широчайшая — свободная стрелочка и длинный вынос руки.",
+  h:["Подними руку, согни локоть, ладонь за лопатку.","Другой рукой мягко потяни локоть за голову и наклонись в сторону."],q:"растяжка трицепса и широчайшей"},
+s_cross:{n:"Рука поперёк груди",c:"stretch",w:"Задняя часть плеча — у пловцов часто зажата.",
+  h:["Прямую руку приведи к противоположному плечу.","Прижми её другой рукой."],q:"растяжка задней дельты рука поперек груди"},
+s_towel:{n:"Выкруты с полотенцем",c:"stretch",w:"Подвижность плеч — свободный вынос руки в кроле и баттерфляе.",
+  h:["Возьми полотенце широким хватом.","Прямыми руками проведи его над головой за спину и обратно.","Тяжело — возьми шире."],
+  k:["Без рывков и без боли."],q:"выкруты с полотенцем для плеч",v:[{t:"Растягивай плечи и плавай быстрее (SwimRocket)",u:"https://m.youtube.com/live/fF2i-leKOT0"}]},
+s_streamline:{n:"Стрелочка у стены",c:"stretch",w:"Плотная стрелочка — меньше сопротивления после старта и поворота.",
+  h:["Встань спиной к стене: пятки, ягодицы, лопатки и затылок касаются её.","Подними руки стрелочкой, ладонь на ладонь, прижми руки к стене.","Тянись вверх."],q:"стрелочка пловца у стены"},
+s_catcow:{n:"Кошка-корова",c:"stretch",w:"Подвижность позвоночника.",
+  h:["На четвереньках.","Выдох — округли спину вверх; вдох — прогнись, грудь вперёд."],q:"кошка корова упражнение"},
+s_openbook:{n:"«Открытая книга»",c:"stretch",w:"Вращение грудного отдела — для вдоха и вращения в кроле.",
+  h:["Лёжа на боку, колени согнуты, руки вытянуты вперёд вместе.","Верхнюю руку раскрой по дуге на другую сторону, смотри за рукой.","Колени остаются вместе."],q:"упражнение открытая книга грудной отдел"},
+s_childpose:{n:"Поза ребёнка с вытяжением",c:"stretch",w:"Расслабляет спину и тянет широчайшие.",
+  h:["Сядь на пятки, наклонись вперёд, руки вытяни далеко вперёд.","Потянись руками вправо, потом влево."],q:"поза ребенка растяжка"},
+s_butterfly:{n:"Бабочка",c:"stretch",w:"Пах и внутренняя поверхность бёдер — для брасса.",
+  h:["Сидя, стопы вместе, колени в стороны.","Держись за стопы и наклонись вперёд с ровной спиной."],
+  k:["Без раскачивания коленями."],q:"растяжка бабочка"},
+s_frog:{n:"Лягушка",c:"stretch",w:"Глубокая растяжка паха — ширина и мощность толчка в брассе.",
+  h:["На четвереньках разведи колени широко, голени параллельны, стопы наружу.","Медленно отведи таз назад, опускаясь на предплечья."],
+  k:["Под колени — сложенное полотенце.","Только до приятного натяжения — эта растяжка растёт медленно."],q:"растяжка лягушка для паха"},
+s_wipers:{n:"«Дворники» лёжа",c:"stretch",w:"Вращение бедра внутрь — этого часто не хватает в брассе.",
+  h:["Лёжа на спине, колени согнуты, стопы широко.","Опускай оба колена в одну сторону, потом в другую. Медленно."],q:"упражнение дворники для тазобедренного сустава"},
+s_hipflexor:{n:"Выпад: передняя поверхность бедра",c:"stretch",w:"Сгибатели бедра — для мощного удара в кроле нужен ход ногой назад.",
+  h:["Встань в выпад, заднее колено на полу (подложи полотенце).","Подай таз вперёд, корпус прямо.","Подними руку со стороны заднего колена."],q:"растяжка сгибателей бедра в выпаде"},
+s_quad:{n:"Растяжка квадрицепса",c:"stretch",w:"Передняя поверхность бедра — после прыжков и приседаний.",
+  h:["Стоя, держась за стену, возьми стопу рукой и подтяни пятку к ягодице.","Колени рядом."],q:"растяжка квадрицепса стоя"},
+s_hamstring:{n:"Наклон к прямым ногам",c:"stretch",w:"Задняя поверхность бедра и спина.",
+  h:["Сидя, ноги прямые вместе, носки на себя.","Наклонись вперёд с ровной спиной, тянись к стопам."],
+  k:["Без пружинок."],q:"растяжка задней поверхности бедра сидя"},
+s_pigeon:{n:"«Голубь»",c:"stretch",w:"Ягодицы и тазобедренный сустав.",
+  h:["Из упора на руках выведи одно колено вперёд, голень поперёк.","Вторая нога прямая назад.","Опусти таз и наклонись вперёд."],
+  k:["Тяжело колену — делай лёжа на спине: стопа на колено другой ноги, тяни бедро к груди."],q:"растяжка голубь"}
+};
+
+/* ---- Тренировки ---- */
+const WARM = {t:"Разминка",meta:"7–8 мин, без отдыха",items:[["w_joints","2 мин"],["w_arms","20 + 20"],["w_jacks","40 с"],["w_legswing","10 + 10"],["w_inchworm","5"],["w_lunge_twist","5 / сторона"]]};
+const WARM_S = {t:"Разминка",meta:"5 мин",items:[["w_joints","1 мин"],["w_arms","20 + 20"],["w_jacks","30 с"],["w_inchworm","4"]]};
+
+const P1 = [
+ {id:"p1d1",dow:"Вс",d:1,title:"Ноги: взрыв и сила + пресс",tags:["legs","core"],dur:"~55 мин",blocks:[
+   WARM,
+   {t:"Блок 1 · Взрыв (старт и повороты)",meta:"Отдых 60–90 с между подходами. Каждое повторение — на максимум.",items:[["broad_jump","4 × 5"],["jump_squat","4 × 8"]],tip:"Запиши дальность лучшего прыжка — к пятнице попробуй её побить."},
+   {t:"Блок 2 · Сила ног",meta:"Круг × 3, отдых 90 с между кругами",items:[["bulgarian","10 / нога"],["glute_bridge","12 / нога"],["calf","15 / нога"],["wall_sit","45 с"]]},
+   {t:"Блок 3 · Пресс",meta:"Круг × 3, отдых 45 с",items:[["hollow","30 с"],["flutter_back","30 с"],["bicycle","20"],["plank","45 с"]]},
+   {t:"Заминка · растяжка",meta:"10 мин",items:[["s_ankle","2 × 30 с"],["s_hipflexor","30 с / нога"],["s_quad","30 с / нога"],["s_hamstring","2 × 30 с"],["s_pigeon","30 с / нога"]]}
+ ]},
+ {id:"p1d2",dow:"Пн",d:2,title:"Руки и спина: мощный гребок + пресс",tags:["arms","core"],dur:"~50 мин",blocks:[
+   WARM,
+   {t:"Блок 1 · Сила гребка",meta:"Круг × 4, отдых 90 с",items:[["pushup","12–15"],["dips","12"],["pike","8"],["superman_swim","30 с"]]},
+   {t:"Блок 2 · Сухое плавание и здоровые плечи",meta:"Круг × 3, отдых 60 с",items:[["band_pull","30 с / рука"],["ytw","8 каждой буквы"],["band_er","15"],["plank_tap","20"]],tip:"Нет резинки? «Гребок» делай медленно с бутылками 0,5 л, а ротацию — лёжа на боку с бутылкой. Резинка-лента средней жёсткости — главный инвентарь пловца на суше, её стоит купить."},
+   {t:"Блок 3 · Пресс",meta:"Круг × 3, отдых 45 с",items:[["leg_raise","12"],["dead_bug","10 / сторона"],["side_plank","30 с / сторона"]]},
+   {t:"Заминка · плечи",meta:"10 мин",items:[["s_shoulder_door","2 × 30 с"],["s_lat","30 с / рука"],["s_cross","30 с / рука"],["s_towel","10"],["s_childpose","2 × 30 с"]]}
+ ]},
+ {id:"p1d3",dow:"Вт",d:3,title:"Брасс + большая растяжка",tags:["breast","stretch"],dur:"~55 мин",blocks:[
+   WARM,
+   {t:"Блок 1 · Ноги брасса",meta:"Круг × 3, отдых 60 с",items:[["sumo","15"],["lateral_lunge","10 / сторона"],["breast_kick_prone","20, медленно"],["adductor","15 / сторона"]],tip:"Попроси брата прижимать твои стопы ладонями во время «ног брассом» — получится сопротивление, как в воде."},
+   {t:"Блок 2 · Толчок и защита колена",meta:"Отдых 60 с между подходами",items:[["frog_jump","3 × 6"],["copenhagen","3 × 15–20 с / сторона"],["breast_kick_back","2 × 15"]]},
+   {t:"Блок 3 · Пресс и спина",meta:"Отдых 30–45 с",items:[["arch","3 × 30 с"],["streamline_crunch","3 × 15"]]},
+   {t:"Большая растяжка · 20 мин",meta:"Дыши спокойно, без пружинок",items:[["s_ankle","2 × 30 с"],["s_ankle_dorsi","30 с / нога"],["s_butterfly","2 × 30 с"],["s_frog","2 × 30 с"],["s_wipers","10 / сторона"],["s_hipflexor","30 с / нога"],["s_hamstring","2 × 30 с"],["s_pigeon","30 с / нога"]]}
+ ]},
+ {id:"p1d4",dow:"Ср",d:4,title:"Восстановление",tags:["rest","stretch"],dur:"~40 мин",blocks:[
+   {t:"Лёгкое кардио",meta:"На улице или дома",items:[["cardio_easy","20–25 мин"]]},
+   {t:"Подвижность",meta:"Плавно, без спешки",items:[["s_catcow","10"],["s_openbook","8 / сторона"],["s_towel","10"],["s_wipers","10 / сторона"],["s_streamline","5 × 10 с"]]},
+   {t:"Лёгкий пресс",meta:"Отдых 30 с",items:[["plank","3 × 40 с"]]},
+   {t:"Растяжка всего тела",meta:"10 мин",items:[["s_ankle","2 × 30 с"],["s_shoulder_door","30 с"],["s_butterfly","30 с"],["s_hamstring","30 с"]],tip:"Восстановление — тоже тренировка: мышцы растут во время отдыха и сна."}
+ ]},
+ {id:"p1d5",dow:"Чт",d:5,title:"Кроль-контур: ноги на выносливость",tags:["legs","core"],dur:"~50 мин",blocks:[
+   WARM,
+   {t:"Контур · как серия в бассейне",meta:"40 с работа / 20 с отдых · 4 круга · 2 мин отдыха между кругами",items:[["flutter_prone","40 с"],["squat","40 с, быстро"],["climber","40 с"],["flutter_back","40 с"],["jump_lunge","40 с"],["calf","40 с, на двух ногах"],["plank","40 с"]],timer:{w:40,r:20,n:7,label:"Таймер на круг: 40/20 × 7"},tip:"Запускай таймер на каждый круг. Темп как на «пятидесятках»: высокий, но техника не разваливается."},
+   {t:"Заминка",meta:"10 мин",items:[["s_ankle","2 × 30 с"],["s_quad","30 с / нога"],["s_hamstring","2 × 30 с"],["s_hipflexor","30 с / нога"]]}
+ ]},
+ {id:"p1d6",dow:"Пт",d:6,title:"Верх + пресс: сила",tags:["arms","core"],dur:"~50 мин",blocks:[
+   WARM,
+   {t:"Блок 1 · Сила",meta:"Круг × 4, отдых 90 с",items:[["pushup_narrow","10–12"],["pullup","4–8, если есть турник"],["superman_swim","40 с, если турника нет"],["pike","8–10"],["dips","15"]]},
+   {t:"Блок 2 · Сухое плавание",meta:"Круг × 3, отдых 60 с",items:[["band_pull","40 с / рука"],["ytw","8 каждой буквы"],["two_point_plank","8 / сторона"]]},
+   {t:"Блок 3 · Пресс",meta:"Круг × 3, отдых 45 с",items:[["vup","12"],["hollow_rock","20"],["russian_twist","20"],["side_plank","40 с / сторона"]]},
+   {t:"Заминка · плечи",meta:"10 мин",items:[["s_shoulder_door","2 × 30 с"],["s_lat","30 с / рука"],["s_towel","10"],["s_openbook","8 / сторона"]]}
+ ]},
+ {id:"p1d7",dow:"Сб",d:7,title:"Лёгкий день · дорога",tags:["rest"],dur:"~25 мин",blocks:[
+   {t:"Подвижность",meta:"10 мин",items:[["w_joints","2 мин"],["s_catcow","10"],["s_openbook","8 / сторона"],["s_towel","10"]]},
+   {t:"Активация — не до усталости",meta:"Отдых 30 с",items:[["jump_squat","2 × 5, легко"],["plank","2 × 30 с"],["flutter_back","2 × 20 с"]]},
+   {t:"Растяжка",meta:"10 мин",items:[["s_ankle","2 × 30 с"],["s_frog","30 с"],["s_lat","30 с / рука"]],tip:"Если в этот день уже бассейн или старты — делай только подвижность."}
+ ]},
+ {id:"p1d8",dow:"Вс",d:8,title:"Отдых перед возвращением в воду",tags:["rest","stretch"],dur:"~15 мин",blocks:[
+   {t:"Спокойная растяжка",meta:"15 мин",items:[["s_ankle","2 × 30 с"],["s_shoulder_door","30 с"],["s_butterfly","30 с"],["s_wipers","10 / сторона"],["s_childpose","30 с"]],tip:"Ляг пораньше. Первые 1–2 тренировки в воде могут казаться тяжелее — «чувство воды» возвращается за пару дней, это нормально."}
+ ]}
+];
+
+const P2 = [
+ {id:"p2mon",dow:"Пн",short:"сила",title:"Ноги: взрыв + пресс",when:"После школы · минимум за 3 часа до бассейна",tags:["legs","core"],dur:"30–35 мин",lvl:"h",grid:"Ноги-взрыв + пресс · 30′",blocks:[
+   WARM_S,
+   {t:"Взрыв",meta:"Отдых 60 с",items:[["broad_jump","3 × 5"],["jump_squat","3 × 6"]]},
+   {t:"Сила",meta:"Круг × 2, отдых 60 с",items:[["bulgarian","10 / нога"],["calf","15 / нога"],["glute_bridge","12 / нога"]]},
+   {t:"Пресс",meta:"Круг × 2, отдых 30 с",items:[["hollow","30 с"],["flutter_back","30 с"],["side_plank","30 с / сторона"]]},
+   {t:"Растяжка",meta:"5 мин",items:[["s_ankle","2 × 30 с"],["s_hipflexor","30 с / нога"]]}
+ ]},
+ {id:"p2tue",dow:"Вт",short:"гибкость",title:"Гибкость + пресс",when:"Утром, до школы",tags:["stretch","core"],dur:"15–20 мин",lvl:"l",grid:"Гибкость + пресс · 15′",blocks:[
+   {t:"Растяжка для кроля и брасса",meta:"Каждое — по 30 с",items:[["s_ankle","2 × 30 с"],["s_ankle_dorsi","30 с / нога"],["s_frog","30 с"],["s_wipers","10 / сторона"],["s_towel","10"],["s_shoulder_door","30 с"]]},
+   {t:"Пресс",meta:"Отдых 30 с",items:[["plank","2 × 45 с"],["dead_bug","2 × 10 / сторона"]]}
+ ]},
+ {id:"p2wed",dow:"Ср",short:"сила",title:"Руки + ноги брасса",when:"После школы · минимум за 3 часа до бассейна",tags:["arms","breast","core"],dur:"30–35 мин",lvl:"m",grid:"Руки + брасс · 30′",blocks:[
+   WARM_S,
+   {t:"Руки и плечи",meta:"Круг × 3, отдых 60 с",items:[["pushup","12"],["dips","12"],["ytw","8 каждой буквы"],["band_er","15"]]},
+   {t:"Брасс",meta:"Круг × 2, отдых 45 с",items:[["breast_kick_prone","20"],["sumo","15"],["adductor","15 / сторона"]]},
+   {t:"Пресс",meta:"Отдых 30 с",items:[["bicycle","2 × 20"],["arch","2 × 30 с"]]}
+ ]},
+ {id:"p2thu",dow:"Чт",short:"лёгкая",title:"Плечи и кор — без прыжков",when:"Утром",tags:["arms","core"],dur:"15 мин",lvl:"l",grid:"Плечи + кор · 15′",blocks:[
+   {t:"Сухое плавание",meta:"Отдых 30 с",items:[["band_pull","2 × 30 с / рука"],["band_er","2 × 15"],["superman_swim","2 × 30 с"]]},
+   {t:"Кор",meta:"Отдых 30 с",items:[["two_point_plank","2 × 8 / сторона"],["leg_raise","2 × 12"]]},
+   {t:"Растяжка",meta:"3 мин",items:[["s_lat","30 с / рука"],["s_cross","30 с / рука"]],tip:"В четверг и пятницу — никаких тяжёлых ног. К субботе ноги должны быть свежими."}
+ ]},
+ {id:"p2fri",dow:"Пт",short:"подвижн.",title:"Только лёгкая подвижность",when:"Утром · завтра старты",tags:["rest"],dur:"10 мин",lvl:"l",grid:"Подвижность · 10′",blocks:[
+   {t:"Подвижность",meta:"Плавно, без нагрузки",items:[["w_joints","2 мин"],["s_catcow","10"],["s_openbook","6 / сторона"],["s_towel","10"],["s_ankle","2 × 30 с"]],tip:"Никакой силовой. Ранний сон — лучшая подготовка к стартам."}
+ ]},
+ {id:"p2sat",dow:"Сб",short:"старты",title:"Соревнования: сухая разминка",when:"За 30–40 мин до разминки в воде",tags:["warm"],dur:"10 мин",lvl:"race",grid:"Сухая разминка · 10′",pool:"Старты 🏁",blocks:[
+   {t:"Сухая разминка перед водой",meta:"Бодро, но не до усталости",items:[["w_joints","2 мин"],["w_arms","20 + 20"],["w_legswing","10 + 10"],["band_pull","2 × 15, если есть резина"],["jump_squat","2 × 3 — «проснуться»"],["s_streamline","3 × 10 с"]]},
+   {t:"После стартов",meta:"10 мин",items:[["s_shoulder_door","30 с"],["s_lat","30 с / рука"],["s_ankle","2 × 30 с"],["s_hamstring","30 с"]]}
+ ]},
+ {id:"p2sun",dow:"Вс",short:"отдых",title:"Отдых + длинная растяжка",when:"В любое время",tags:["stretch","rest"],dur:"25–30 мин",lvl:"r",grid:"Длинная растяжка · 30′",pool:"—",blocks:[
+   {t:"Большая растяжка · лучший день для гибкости",meta:"Каждое — 2 × 30 с",items:[["s_ankle","2 × 30 с"],["s_ankle_dorsi","30 с / нога"],["s_frog","2 × 30 с"],["s_butterfly","2 × 30 с"],["s_wipers","10 / сторона"],["s_pigeon","30 с / нога"],["s_hamstring","2 × 30 с"],["s_shoulder_door","2 × 30 с"],["s_lat","30 с / рука"],["s_towel","10"],["s_openbook","8 / сторона"]]}
+ ]}
+];
+
+const EVENING = {id:"p2eve",dow:"🌙",short:"вечер",title:"Каждый вечер после бассейна",when:"Пн–Пт, дома перед сном",tags:["stretch"],dur:"5–7 мин",blocks:[
+  {t:"Мини-растяжка на тёплые мышцы",meta:"Именно так гибкость растёт быстрее всего",items:[["s_ankle","2 × 30 с"],["s_lat","30 с / рука"],["s_shoulder_door","30 с"],["s_frog","30 с"]]}
+]};
+
+const VIDEOS = [
+ {g:"Комплексы целиком — на русском",items:[
+   {t:"Комплекс упражнений на суше для пловцов",s:"YouTube",k:"yt",u:"https://www.youtube.com/watch?v=AZJkuBmWhOo",d:"Видео спортшколы для своих пловцов — можно повторять вместе с ним."},
+   {t:"Растяжка пловца — комплекс из 15 упражнений",s:"RuTube · 10 мин",k:"rt",u:"https://rutube.ru/video/952173c3d3a4cf5a2349afac2e6c8383/",d:"Тренер объясняет, зачем пловцу каждое упражнение. Подходит для воскресенья."},
+   {t:"Развитие гибкости голеностопа",s:"RuTube · 13 мин",k:"rt",u:"https://rutube.ru/video/33766ce60effe9c7799cb1f75bcf289a/",d:"Гибкий голеностоп — сильный удар в кроле и правильный «крючок» в брассе."},
+   {t:"Сухое плавание: растяжка верхней части за 6 минут",s:"YouTube · SwimRocket",k:"yt",u:"https://www.youtube.com/watch?v=woqT-FzLMls",d:"Короткий комплекс на плечи — для утра."},
+   {t:"Растягивай плечи и плавай быстрее",s:"YouTube · SwimRocket",k:"yt",u:"https://m.youtube.com/live/fF2i-leKOT0",d:"Тренер показывает растяжку плеч для пловцов."},
+   {t:"Плавание: упражнения на растягивание мышц, сухожилий и суставов",s:"YouTube",k:"yt",u:"https://www.youtube.com/watch?v=x02Bpc8CLBY",d:"Зачем пловцу растяжка и базовые упражнения для самостоятельных занятий."}
+ ]},
+ {g:"Отдельные упражнения — на английском, но всё понятно по движению",items:[
+   {t:"I, Y, T — мышцы лопаток",s:"YouTube",k:"yt",u:"https://www.youtube.com/watch?v=BK86P9qPz_A"},
+   {t:"«No money» с резиной — защита плеча",s:"YouTube",k:"yt",u:"https://www.youtube.com/watch?v=HSRfN8xksZ0"},
+   {t:"Прыжок в длину с места — для старта",s:"YouTube",k:"yt",u:"https://www.youtube.com/watch?v=c6Etg7bpFfI"}
+ ]},
+ {g:"Про кроль в воде — посмотреть перед возвращением",items:[
+   {t:"5 ошибок в кроле — 5 лучших упражнений",s:"RuTube · Silver Swim",k:"rt",u:"https://rutube.ru/video/d818b4dd7d9b7b38a820006892559cd0/",d:"Обсуди с тренером, какие упражнения подходят именно тебе."},
+   {t:"ОФП для пловцов в тренажёрном зале",s:"RuTube · Silver Swim",k:"rt",u:"https://rutube.ru/video/4bdebe5dc76458577db8425efb6c27ed/",d:"На будущее: зал — только вместе с тренером."}
+ ]},
+ {g:"Статьи с упражнениями — на русском",items:[
+   {t:"Стальной пресс пловца: 8 упражнений для дома",s:"SwimRocket",k:"web",u:"https://www.swimrocket.ru/blog/stalnoy-press-plovtsa-8-prostykh-no-effektivnykh-uprazhneniy-dlya-doma-na-prokachku-pressa/"},
+   {t:"Растягивай плечи и плавай быстрее",s:"SwimRocket",k:"web",u:"https://www.swimrocket.ru/blog/rastyagivay-plechi-i-plavay-bystree-uprazhneniya-dlya-plovtsov/"},
+   {t:"Упражнения на суше для пловцов — с тренером, мастером спорта",s:"Спортмастер Медиа",k:"web",u:"https://www.sportmaster.ru/media/articles/uprazhneniya-na-sushe-dlya-plovcov/"},
+   {t:"Брасс: обучение и имитация ног на суше",s:"Школа «Плавать просто»",k:"web",u:"https://swimsimple.ru/howtoswim/brass/"}
+ ]},
+ {g:"Бесплатные готовые программы — на английском",note:"Открой в браузере и нажми «Перевести страницу».",items:[
+   {t:"10 dryland workouts for swimmers",s:"SwimSwam",k:"web",u:"https://swimswam.com/dryland-workouts-for-swimmers/",d:"10 готовых тренировок на суше: старты, повороты, кор, удар ногами."},
+   {t:"Free dryland workouts for swimmers",s:"Swim Like A Fish",k:"web",u:"https://swimlikeafish.org/free-dryland-workouts-for-swimmers",d:"Бесплатные домашние тренировки для пловцов от 10 лет, без инвентаря."},
+   {t:"How to do dryland workouts at home",s:"MySwimPro",k:"web",u:"https://blog.myswimpro.com/2020/03/25/how-to-do-dryland-workouts-at-home/",d:"Статья бесплатная; готовые планы в их приложении в основном по подписке."}
+ ]}
+];
+
+const RULES = [
+ ["Тренер — главный","Покажи этот план тренеру. Он видит твою нагрузку в воде и может что-то поменять — его слово важнее."],
+ ["Техника важнее количества","8 чистых повторений лучше 15 кривых. Техника развалилась — подход закончен."],
+ ["Боль в суставе = стоп","Жжение и усталость в мышцах — нормально. Острая боль в колене, плече или пояснице — сразу прекращай упражнение и скажи тренеру или родителям."],
+ ["Свой вес и резинка","Лучший инвентарь сейчас — собственный вес, резинка-эспандер и бутылки с водой. Штанга и тяжёлые гантели — только в зале и только с тренером."],
+ ["Прыжки — по правилам","На ковре или коврике, в кроссовках. Приземление мягкое, колени смотрят туда же, куда носки."],
+ ["Сон 9–10 часов","Мышцы восстанавливаются во сне. Недосып съедает результат сильнее, чем пропущенная тренировка. И пей воду в течение дня."],
+ ["Как добавлять нагрузку","Стало легко? Добавь +2 повторения, или +10 секунд, или +1 круг — что-то одно и не чаще раза в неделю."],
+ ["Слушай тело","Если после бассейна ноги «ватные» — вторую тренировку замени растяжкой. Перегруз = медленнее в субботу."],
+ ["Про пресс и живот","Упражнения на пресс делают мышцы сильными, но жир на животе «точечно» не убирают — он уходит от общей нагрузки (а её у тебя много), сна и нормальной еды. Никаких диет и голодания: растущему спортсмену нужна энергия на тренировки. Тело ещё растёт и меняется — это нормально."],
+ ["Как тянуться","Только после разогрева. Держи 30 с, без пружинок, до приятного натяжения — не до боли. Гибкость растёт медленно, но через несколько недель регулярной растяжки разница будет заметна."]
+];
+
+/* ================== СОСТОЯНИЕ ================== */
+const KEY="dryswim_v1";
+let S={chk:{},done:{}};
+try{const raw=localStorage.getItem(KEY); if(raw){const p=JSON.parse(raw); S.chk=p.chk||{}; S.done=p.done||{};}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+
+/* ================== ТЕМА ================== */
+const root=document.documentElement;
+try{const t=localStorage.getItem("dryswim_theme"); if(t) root.setAttribute("data-theme",t);}catch(e){}
+document.getElementById("themeBtn").addEventListener("click",()=>{
+  const cur=root.getAttribute("data-theme");
+  const sysDark=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches;
+  const isDark=cur?cur==="dark":sysDark;
+  const next=isDark?"light":"dark";
+  root.setAttribute("data-theme",next);
+  try{localStorage.setItem("dryswim_theme",next);}catch(e){}
+});
+
+/* ================== СЕГОДНЯ ================== */
+function today(){
+  const n=new Date(),y=n.getFullYear(),m=n.getMonth(),d=n.getDate();
+  if(y===2026&&m===10&&d>=1&&d<=8) return {tab:"w1",id:"p1d"+d,label:"Сегодня"};
+  if(y<2026||(y===2026&&m<10)) return {tab:"w1",id:"p1d1",label:(y===2026&&m===9&&d===31)?"Завтра старт":"Начни отсюда"};
+  const map=["sun","mon","tue","wed","thu","fri","sat"];
+  return {tab:"wk",id:"p2"+map[n.getDay()],label:"Сегодня"};
+}
+const TODAY=today();
+
+/* ================== РЕНДЕР ================== */
+function cats(c){return [].concat(c)}
+function chip(c){const k=CAT[c]; return k?`<span class="chip" style="--cc:${k.c}">${k.t}</span>`:""}
+function exRow(dayId,bi,ii,it){
+  const id=it[0],dose=it[1],e=EX[id]; if(!e) return "";
+  const key=dayId+":"+bi+":"+ii, on=!!S.chk[key];
+  return `<li class="ex${on?" checked":""}"><label class="chk"><input type="checkbox" data-key="${key}"${on?" checked":""}><span></span><b class="sr">Отметить: ${e.n}</b></label><button class="ex-name" data-ex="${id}">${e.n}</button><span class="dose">${dose}</span></li>`;
+}
+function renderDay(day){
+  const done=!!S.done[day.id], isToday=TODAY.id===day.id;
+  const dateBox=day.d
+    ?`<span class="dow">${day.dow}</span><span class="dnum">${day.d}</span><span class="mon">ноя</span>`
+    :`<span class="dnum">${day.dow}</span><span class="mon">${day.short||""}</span>`;
+  const blocks=day.blocks.map((b,bi)=>`<div class="block"><h4>${b.t}</h4>${b.meta?`<div class="bmeta">${b.meta}</div>`:""}<ul class="exl">${b.items.map((it,ii)=>exRow(day.id,bi,ii,it)).join("")}</ul>${b.timer?`<button class="tbtn" data-timer="${b.timer.w},${b.timer.r},${b.timer.n}">⏱ ${b.timer.label}</button>`:""}${b.tip?`<div class="tip">${b.tip}</div>`:""}</div>`).join("");
+  return `<article class="day${done?" done":""}${isToday?" today open":""}" id="${day.id}">
+    <button class="day-head" aria-expanded="${isToday}">
+      <div class="date">${dateBox}</div>
+      <div class="dinfo">${isToday?`<span class="badge">${TODAY.label}</span>`:""}${day.when?`<div class="when">${day.when}</div>`:""}<div class="dtitle">${day.title}</div><div class="tags">${day.tags.map(chip).join("")}<span class="dur">${day.dur}</span></div></div>
+      <span class="chev" aria-hidden="true">›</span>
+    </button>
+    <div class="day-body">${blocks}${day.noDone?"":`<button class="done-btn" data-done="${day.id}">${done?"✓ Выполнено — снять отметку":"Отметить тренировку выполненной"}</button>`}</div>
+  </article>`;
+}
+function renderP1(){document.getElementById("p1list").innerHTML=P1.map(renderDay).join(""); updP1();}
+function renderP2(){
+  EVENING.noDone=true;
+  document.getElementById("p2list").innerHTML=P2.map(renderDay).join("")+renderDay(EVENING);
+  document.getElementById("wgrid").innerHTML=P2.map(d=>`<div class="wd">${d.dow}</div><div><i class="lvl ${d.lvl}"></i>${d.grid}</div><div class="pool">${d.pool||"19:30 🏊"}</div>`).join("");
+}
+function updP1(){
+  const n=P1.filter(d=>S.done[d.id]).length;
+  document.getElementById("p1done").textContent=n;
+  document.getElementById("p1bar").style.width=(n/P1.length*100)+"%";
+}
+
+/* Библиотека */
+const FILTERS=[["all","Все"],["legs","Ноги · кроль"],["breast","Брасс"],["arms","Руки · плечи"],["core","Пресс"],["stretch","Гибкость"],["warm","Разминка"]];
+let curF="all";
+function renderLib(){
+  document.getElementById("filters").innerHTML=FILTERS.map(f=>`<button class="fchip" data-f="${f[0]}" aria-pressed="${f[0]===curF}">${f[1]}</button>`).join("");
+  const ids=Object.keys(EX).filter(id=>curF==="all"||cats(EX[id].c).includes(curF));
+  document.getElementById("libgrid").innerHTML=ids.map(id=>{const e=EX[id];return `<button class="lcard" data-ex="${id}"><b>${e.n}</b><span class="tags">${cats(e.c).map(chip).join("")}</span><p>${e.w}</p></button>`}).join("");
+}
+document.getElementById("exCount").textContent=Object.keys(EX).filter(id=>EX[id].c!=="rest").length;
+
+/* Видео */
+function renderVid(){
+  document.getElementById("vidlist").innerHTML=VIDEOS.map(g=>`<div class="vgroup"><h3>${g.g}</h3>${g.note?`<div class="vnote">${g.note}</div>`:""}${g.items.map(v=>`<a class="vitem" href="${v.u}" target="_blank" rel="noopener"><span class="ic ${v.k==="rt"?"rt":v.k==="web"?"web":""}">${v.k==="web"?"↗":"▶"}</span><span><span class="src">${v.s}</span><b>${v.t}</b>${v.d?`<div class="d">${v.d}</div>`:""}</span></a>`).join("")}</div>`).join("");
+}
+/* Правила */
+function renderRules(){
+  document.getElementById("rules").innerHTML=RULES.map(r=>`<div class="rule" style="margin:10px 0"><div><b>${r[0]}</b><p>${r[1]}</p></div></div>`).join("");
+}
+
+/* Карточка упражнения */
+const exOv=document.getElementById("exOverlay"), exSheet=document.getElementById("exSheet");
+let lastFocus=null;
+function openEx(id){
+  const e=EX[id]; if(!e) return;
+  const q=encodeURIComponent(e.q||e.n);
+  exSheet.innerHTML=`<div class="sheet-top"><h3>${e.n}</h3><button class="close" data-close="exOverlay" aria-label="Закрыть">✕</button></div>
+   <div class="tags">${cats(e.c).map(chip).join("")}</div>
+   <p class="why"><b>Зачем пловцу:</b> ${e.w}</p>
+   <h5>Как делать</h5><ol>${e.h.map(x=>`<li>${x}</li>`).join("")}</ol>
+   ${e.k?`<h5>Важно</h5><ul>${e.k.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}
+   ${(e.e||e.x)?`<div class="var">${e.e?`<div><b>Легче:</b> ${e.e}</div>`:""}${e.x?`<div><b>Сложнее:</b> ${e.x}</div>`:""}</div>`:""}
+   <h5>Посмотреть, как делать</h5>
+   ${(e.v||[]).map(v=>`<a class="vbtn" href="${v.u}" target="_blank" rel="noopener"><span class="play">▶</span><span>${v.t}</span></a>`).join("")}
+   <a class="vbtn" href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener"><span class="play yt">▶</span><span>Найти видео на YouTube</span></a>
+   <a class="vbtn" href="https://rutube.ru/search/?query=${q}" target="_blank" rel="noopener"><span class="play rt">▶</span><span>Найти видео на RuTube</span></a>`;
+  lastFocus=document.activeElement;
+  exOv.classList.add("show"); exSheet.scrollTop=0;
+  const c=exSheet.querySelector(".close"); c&&c.focus();
+}
+function closeOv(id){const o=document.getElementById(id); o.classList.remove("show"); if(lastFocus&&lastFocus.focus) lastFocus.focus();}
+
+/* ================== ВКЛАДКИ ================== */
+function showTab(t){
+  document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t?"true":"false"));
+  ["w1","wk","lib","vid","rules"].forEach(k=>{document.getElementById("tab-"+k).hidden=(k!==t);});
+}
+
+/* ================== СОБЫТИЯ ================== */
+document.addEventListener("click",ev=>{
+  const t=ev.target;
+  const tab=t.closest(".tab"); if(tab){showTab(tab.dataset.tab); const h=document.querySelector(".hero").offsetHeight; if(window.scrollY>h) window.scrollTo({top:h}); return;}
+  const head=t.closest(".day-head"); if(head){const d=head.parentElement; const o=d.classList.toggle("open"); head.setAttribute("aria-expanded",o); return;}
+  const exb=t.closest("[data-ex]"); if(exb){openEx(exb.dataset.ex); return;}
+  const done=t.closest("[data-done]"); if(done){
+    const id=done.dataset.done; S.done[id]=!S.done[id]; if(!S.done[id]) delete S.done[id]; save();
+    const art=document.getElementById(id); art.classList.toggle("done",!!S.done[id]);
+    done.textContent=S.done[id]?"✓ Выполнено — снять отметку":"Отметить тренировку выполненной";
+    updP1(); return;
+  }
+  const rs=t.closest("[data-reset]"); if(rs){
+    const p=rs.dataset.reset;
+    if(rs.dataset.armed!=="1"){rs.dataset.armed="1"; const o=rs.textContent; rs.textContent="нажми ещё раз для сброса"; setTimeout(()=>{rs.dataset.armed=""; rs.textContent=o;},3000); return;}
+    Object.keys(S.chk).forEach(k=>{if(k.startsWith(p)) delete S.chk[k];});
+    Object.keys(S.done).forEach(k=>{if(k.startsWith(p)) delete S.done[k];});
+    save(); p==="p1"?renderP1():renderP2(); return;
+  }
+  const f=t.closest("[data-f]"); if(f){curF=f.dataset.f; renderLib(); return;}
+  const tb=t.closest("[data-timer]"); if(tb){const [w,r,n]=tb.dataset.timer.split(",").map(Number); openTimer({w,r,n}); return;}
+  const cl=t.closest("[data-close]"); if(cl){ if(cl.dataset.close==="tOverlay") closeTimer(); else closeOv(cl.dataset.close); return;}
+  if(t===exOv){closeOv("exOverlay"); return;}
+  if(t===document.getElementById("tOverlay")){closeTimer(); return;}
+});
+document.addEventListener("change",ev=>{
+  const c=ev.target; if(c.matches(".chk input")){
+    const k=c.dataset.key; if(c.checked) S.chk[k]=1; else delete S.chk[k]; save();
+    c.closest(".ex").classList.toggle("checked",c.checked);
+  }
+});
+document.addEventListener("keydown",ev=>{
+  if(ev.key==="Escape"){ if(exOv.classList.contains("show")) closeOv("exOverlay"); else if(document.getElementById("tOverlay").classList.contains("show")) closeTimer(); }
+});
+
+/* ================== ТАЙМЕР ================== */
+const tOv=document.getElementById("tOverlay");
+const el={face:document.getElementById("tface"),phase:document.getElementById("tphase"),time:document.getElementById("ttime"),round:document.getElementById("tround"),w:document.getElementById("tw"),r:document.getElementById("tr"),n:document.getElementById("tn"),go:document.getElementById("tgo"),reset:document.getElementById("treset")};
+const PRESETS=[{l:"Контур 40/20 × 7",w:40,r:20,n:7},{l:"Планка 30 с",w:30,r:0,n:1},{l:"Планка 45 с × 3",w:45,r:45,n:3},{l:"Стульчик 45 с × 3",w:45,r:60,n:3},{l:"Растяжка 30 с × 10",w:30,r:5,n:10}];
+document.getElementById("presets").innerHTML=PRESETS.map((p,i)=>`<button class="fchip" data-preset="${i}">${p.l}</button>`).join("");
+document.getElementById("presets").addEventListener("click",e=>{const b=e.target.closest("[data-preset]"); if(!b) return; const p=PRESETS[+b.dataset.preset]; setCfg(p);});
+const T={phase:"idle",left:0,round:0,int:null};
+let AC=null;
+function audio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==="suspended") AC.resume();}catch(e){AC=null}}
+function beep(f,dur){if(!AC) return; try{const o=AC.createOscillator(),g=AC.createGain(); o.frequency.value=f; o.type="sine"; g.gain.setValueAtTime(.0001,AC.currentTime); g.gain.exponentialRampToValueAtTime(.3,AC.currentTime+.01); g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+dur); o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime+dur+.02);}catch(e){}}
+function buzz(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
+function cfg(){return {w:Math.max(5,+el.w.value||40),r:Math.max(0,+el.r.value||0),n:Math.max(1,+el.n.value||1)}}
+function fmt(s){s=Math.max(0,s); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+function draw(){
+  const c=cfg();
+  el.face.className="tface"+(T.phase==="work"?" work":T.phase==="rest"?" rest":T.phase==="prep"?" prep":"");
+  el.phase.textContent={idle:"Готов",prep:"Приготовься",work:"Работа",rest:"Отдых",end:"Готово! 💪"}[T.phase];
+  el.time.textContent=T.phase==="idle"?fmt(c.w):fmt(T.left);
+  el.round.textContent=`Раунд ${T.round} из ${c.n}`;
+  el.go.textContent=T.int?"Пауза":(T.phase==="idle"||T.phase==="end"?"Старт":"Продолжить");
+}
+function setPhase(p,s){T.phase=p; T.left=s;}
+function tick(){
+  T.left--;
+  if(T.left>0&&T.left<=3) beep(660,.09);
+  if(T.left<=0) next();
+  draw();
+}
+function next(){
+  const c=cfg();
+  if(T.phase==="prep"){setPhase("work",c.w); beep(990,.35); buzz(200);}
+  else if(T.phase==="work"){
+    if(T.round>=c.n){finish(); return;}
+    if(c.r>0){setPhase("rest",c.r); beep(520,.35); buzz(120);}
+    else {T.round++; setPhase("work",c.w); beep(990,.35); buzz(200);}
+  } else if(T.phase==="rest"){T.round++; setPhase("work",c.w); beep(990,.35); buzz(200);}
+}
+function finish(){clearInterval(T.int); T.int=null; T.phase="end"; T.left=0; beep(990,.2); setTimeout(()=>beep(1320,.4),250); buzz([200,100,200]); draw();}
+function start(){
+  audio();
+  if(T.int){clearInterval(T.int); T.int=null; draw(); return;}
+  if(T.phase==="idle"||T.phase==="end"){T.round=1; setPhase("prep",5);}
+  T.int=setInterval(tick,1000); draw();
+}
+function resetT(){clearInterval(T.int); T.int=null; T.phase="idle"; T.round=0; T.left=0; draw();}
+function setCfg(p){resetT(); el.w.value=p.w; el.r.value=p.r; el.n.value=p.n; draw();}
+function openTimer(p){ if(p) setCfg(p); lastFocus=document.activeElement; tOv.classList.add("show"); draw(); }
+function closeTimer(){ tOv.classList.remove("show"); if(lastFocus&&lastFocus.focus) lastFocus.focus(); }
+el.go.addEventListener("click",start);
+el.reset.addEventListener("click",resetT);
+[el.w,el.r,el.n].forEach(i=>i.addEventListener("input",()=>{if(!T.int&&(T.phase==="idle"||T.phase==="end")) draw();}));
+document.getElementById("fab").addEventListener("click",()=>openTimer());
+
+/* ================== СТАРТ ================== */
+renderP1(); renderP2(); renderLib(); renderVid(); renderRules(); draw();
+showTab(TODAY.tab);
+</script>
+</body>
+</html>
