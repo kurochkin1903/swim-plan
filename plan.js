@@ -27,7 +27,7 @@ const Plan = (() => {
   const byWeek = (v, week) => { const p = String(v).split("|"); return +p[Math.min(week, p.length) - 1]; };
 
   /* o: {week 1–4, cycle 1.., adj -1|0|1, gear:{band,bar}} */
-  function factor(o){ return [1, 1, 1.06, 1.1][Math.min(o.cycle || 1, 3)] * (o.adj === -1 ? .8 : o.adj === 1 ? 1.12 : 1); }
+  function factor(o){ return (o.cycle > 1 ? 1.06 : 1) * (o.adj === -1 ? .8 : o.adj === 1 ? 1.12 : 1); }
   function resolve(day, o){
     const f = factor(o), out = [];
     day.blocks.forEach((b, bi) => {
