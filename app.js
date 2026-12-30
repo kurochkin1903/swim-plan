@@ -192,10 +192,13 @@ function renderEx(){
   const el = $("#v-ex");
   el.innerHTML = `<h1>Упражнения</h1><p class="dim">В каждой карточке движение показано прямо здесь, рядом кнопка с видео.</p><label><span class="sr">Найти упражнение</span><input class="find" type="search" id="find" placeholder="Найти: планка, плечи, старт" value="${esc(lib.q)}" autocomplete="off"></label><div class="chips" role="group" aria-label="Раздел">${[["all", "Все"], ...Object.entries(CAT)].map(([k, n]) => `<button class="chip" data-cat="${k}" aria-pressed="${k === lib.cat}">${n}</button>`).join("")}</div><div id="liblist">${libList()}</div>`;
 }
-/* Прямые видео к упражнениям плана, чтобы всё обучающее было в одном месте */
+/* Сначала ролик к каждому упражнению, потом комплексы и статьи */
 function renderVid(){
-  const own = Object.keys(EX).flatMap(id => (EX[id].v || []).map(v => ({...v, id})));
-  $("#v-vid").innerHTML = `<h1>Видео</h1><p class="dim">Обучающие ролики и статьи. Видео к конкретному упражнению есть и в его карточке.</p>` + VIDEOS.map(g => `<section class="vgr"><h2>${g.g}</h2>${g.note ? `<p class="dim">${g.note}</p>` : ""}${g.items.map(v => `<a class="vid" href="${v.u}" target="_blank" rel="noopener">${v.k === "web" ? I.page : I.play}<span><b>${v.t}</b><span class="dim">${v.s}${v.d ? ". " + v.d : ""}</span></span></a>`).join("")}</section>`).join("") + (own.length ? `<section class="vgr"><h2>К упражнениям плана</h2>${own.map(v => `<a class="vid" href="${v.u}" target="_blank" rel="noopener">${/youtu|rutube/.test(v.u) ? I.play : I.page}<span><b>${EX[v.id].n}</b><span class="dim">${v.t}</span></span></a>`).join("")}</section>` : "");
+  const row = (u, t, d) => `<a class="vid" href="${u}" target="_blank" rel="noopener">${/youtu/.test(u) ? I.yt : /rutube/.test(u) ? I.play : I.page}<span><b>${t}</b><span class="dim">${d}</span></span></a>`;
+  $("#v-vid").innerHTML = `<h1>Видео</h1><p class="dim">Ролик к каждому упражнению плана, а ниже комплексы целиком и статьи.</p><section class="vgr"><h2>Техника упражнений</h2>${Object.entries(CAT).map(([c, n]) => {
+    const ids = Object.keys(EX).filter(id => [].concat(EX[id].c)[0] === c);
+    return ids.length ? `<details class="vd"><summary>${n}<span class="dim">${ids.length}</span></summary>${ids.map(id => row(ytUrl(id), EX[id].n, ytMeta(id))).join("")}</details>` : "";
+  }).join("")}</section>` + VIDEOS.map(g => `<section class="vgr"><h2>${g.g}</h2>${g.note ? `<p class="dim">${g.note}</p>` : ""}${g.items.map(v => row(v.u, v.t, v.s + (v.d ? ". " + v.d : ""))).join("")}</section>`).join("");
 }
 
 /* ================= Прогресс ================= */
@@ -330,11 +333,13 @@ function toast(text, act, fn){
 }
 if(!$("#toast").showPopover) $("#toast").hidden = true;
 
+const ytUrl = id => "https://www.youtube.com/watch?v=" + YT[id][0];
+const ytMeta = id => `${YT[id][1]}, ${YT[id][2]}${YT[id][3] ? ". " + YT[id][3][0].toUpperCase() + YT[id][3].slice(1) : ""}`;
 function openEx(id){
   const e = EX[id], q = encodeURIComponent(e.q || e.n), used = view.mode === "camp" ? CAMP : WEEK;
   const days = used.filter(d => blocksOf(d).some(b => b.items.some(i => i.id === id))).map(d => isCamp(d) ? "день " + (CAMP.indexOf(d) + 1) : d.name);
   const li = a => a.map(x => `<li>${x}</li>`).join("");
-  openSheet(e.n, `<div class="stage" id="stage"></div><div class="watch">${(e.v || []).map(v => `<a class="btn yt wide" href="${v.u}" target="_blank" rel="noopener">${/youtu/.test(v.u) ? I.yt : /rutube/.test(v.u) ? I.play : I.page}<span>${v.t}</span></a>`).join("")}<a class="btn yt" href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">${I.yt}<span>${e.v ? "Ещё видео на YouTube" : "Смотреть на YouTube"}</span></a><a class="btn" href="https://rutube.ru/search/?query=${q}" target="_blank" rel="noopener" aria-label="Смотреть на RuTube">RuTube</a></div><p>${e.w}</p>${days.length ? `<p class="dim small" style="margin-top:6px">В плане: ${days.join(", ")}</p>` : ""}
+  openSheet(e.n, `<div class="stage" id="stage"></div><div class="watch"><a class="btn yt wide" href="${ytUrl(id)}" target="_blank" rel="noopener">${I.yt}<span><b>Смотреть видео</b><small>${ytMeta(id)}</small></span></a>${(e.v || []).map(v => `<a class="btn wide ext" href="${v.u}" target="_blank" rel="noopener">${/youtu|rutube/.test(v.u) ? I.play : I.page}<span>${v.t}</span></a>`).join("")}<a class="btn" href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">Ещё на YouTube</a><a class="btn" href="https://rutube.ru/search/?query=${q}" target="_blank" rel="noopener">Ещё на RuTube</a></div><p>${e.w}</p>${days.length ? `<p class="dim small" style="margin-top:6px">В плане: ${days.join(", ")}</p>` : ""}
     <h3>Как делать</h3><ol>${li(e.h)}</ol>${e.k ? `<h3>Следи за этим</h3><ul class="bul">${li(e.k)}</ul>` : ""}
     ${e.e ? `<h3>Легче</h3><p>${e.e}${e.ez ? ` <button class="link" data-ex="${e.ez}">Показать</button>` : ""}</p>` : ""}${e.x ? `<h3>Сложнее</h3><p>${e.x}</p>` : ""}`);
   stopFig = Figure.play($("#stage"), id);
@@ -430,7 +435,7 @@ const R = (() => {
     const cue = s.type === "rest" ? "Дыши глубже, встряхни руки и ноги." : w.note || (e && (e.k || e.h)[0]) || "";
     const nx = s.type === "work" ? (n ? `Дальше: <b>${title(n)}</b>` : "Последнее") : `${w.of || ""}`;
     stop();
-    player.innerHTML = `<div class="pl"><div class="pt"><button class="ico" data-pl="close" aria-label="Свернуть тренировку">${I.x}</button><span class="trk" role="img" aria-label="Пройдено ${Math.round(i / st.length * 100)}%"><i style="width:${i / st.length * 100}%"></i></span><span class="num" id="tot">${clock(total() / 1000)}</span>${w.id ? `<button class="ico" data-ex="${w.id}" aria-label="Подробно об упражнении">${I.info}</button>` : ""}</div>
+    player.innerHTML = `<div class="pl"><div class="pt"><button class="ico" data-pl="close" aria-label="Свернуть тренировку">${I.x}</button><span class="trk" role="img" aria-label="Пройдено ${Math.round(i / st.length * 100)}%"><i style="width:${i / st.length * 100}%"></i></span><span class="num" id="tot">${clock(total() / 1000)}</span>${w.id ? `<button class="vp" data-ex="${w.id}" aria-label="Видео и техника: ${EX[w.id].n}">${I.yt}Видео</button>` : ""}</div>
       <div class="pg" id="pg"></div><div class="pm"><p class="of">${s.type === "rest" ? "Отдых" : s.type === "prep" ? "Приготовься" : [w.block, w.of].filter(Boolean).join(", ").replace(/, (Круг|Подход)/, (_, a) => ", " + a.toLowerCase())}</p><h2>${s.type === "rest" ? "Дальше: " + title(w).replace(/^[А-ЯЁ](?=[а-яё])/, c => c.toLowerCase()) : title(w)}</h2>${w.side ? `<p class="side">${w.side}</p>` : ""}${big}<p class="cue">${cue}</p></div>
       <p class="nx">${nx}</p><div class="pb"><button data-pl="prev" aria-label="Назад"${i ? "" : " disabled"}>${I.prev}</button><button class="main" data-pl="main" id="pmain">${main}</button>${s.type === "rest" ? '<button data-pl="more" aria-label="Ещё 15 секунд отдыха">+15</button>' : `<button data-pl="next" aria-label="Пропустить">${I.next}</button>`}</div></div>`;
     if(s.type === "rest") $("#pmain").textContent = "Готов, дальше";

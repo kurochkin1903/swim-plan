@@ -180,15 +180,29 @@ main:focus{outline:0}
 .vgr h2{font-size:27px;margin-bottom:4px}
 .vid{display:flex;gap:14px;padding:13px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);min-height:64px}
 .vid b{display:block;font-weight:620;line-height:1.3}
-.vid>svg{flex:0 0 30px;height:30px;color:var(--red);margin-top:2px}
+.vid>svg{flex:0 0 32px;height:24px;color:var(--red);margin-top:2px}
 .vid .dim{display:block;font-size:14px;line-height:1.4;margin-top:2px}
 
 /* Видео в карточке упражнения */
-.watch{display:grid;grid-template-columns:1fr auto;gap:8px;margin:0 0 16px}
+.watch{display:grid;gap:8px;margin:0 0 16px}
 .watch .btn{min-height:54px}
 .watch .yt{background:var(--ink);border-color:var(--ink);color:var(--tile);justify-content:flex-start;text-align:left;line-height:1.25;padding:8px 16px}
 .watch .yt svg{flex:none;width:34px;height:24px}
 .watch .wide{grid-column:1/-1}
+.watch{grid-template-columns:1fr 1fr}
+.watch .yt b,.watch .yt small{display:block}
+.watch .yt b{font-size:17px}
+.watch .yt small{font-size:13.5px;font-weight:450;opacity:.86;margin-top:1px}
+.watch .btn:not(.yt){font-size:15px;min-height:46px;padding:8px 12px}
+.watch .ext{justify-content:flex-start;text-align:left}
+.watch .ext svg{flex:none;width:22px;height:22px;color:var(--red)}
+.vp{display:flex;align-items:center;gap:7px;min-height:44px;padding:0 12px 0 9px;border-radius:12px;font-weight:620;font-size:14.5px;border:2px solid color-mix(in srgb,var(--fg) 45%,transparent);color:var(--fg)}
+.vp svg{width:25px;height:18px}
+.vd summary{display:flex;align-items:center;gap:10px;min-height:54px;border-bottom:1px solid var(--line);font-weight:620;font-size:17px;cursor:pointer;list-style:none}
+.vd summary::-webkit-details-marker{display:none}
+.vd summary .dim{margin-left:auto;font-weight:450}
+.vd summary::after{content:"";width:9px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s}
+.vd[open] summary::after{transform:rotate(-135deg) translate(-3px,-3px)}
 
 /* Выбор темы */
 .pals{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}
