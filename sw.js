@@ -1,6 +1,6 @@
 /* Работа без интернета. При обновлении сайта меняй V здесь и ?v= в index.html. */
-const V = "2.1", CACHE = "swim-" + V;
-const CORE = ["./", "app.css?v=" + V, "data.js?v=" + V, "plan.js?v=" + V, "figures.js?v=" + V, "app.js?v=" + V,
+const V = "3.0", CACHE = "swim-" + V;
+const CORE = ["./", "app.css?v=" + V, "data.js?v=" + V, "plan.js?v=" + V, "season.js?v=" + V, "figures.js?v=" + V, "app.js?v=" + V,
   "fonts/sofia-cyrillic.woff2", "fonts/sofia-latin.woff2", "fonts/onest-cyrillic.woff2", "fonts/onest-latin.woff2",
   "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png"];
 
