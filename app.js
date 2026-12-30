@@ -11,6 +11,8 @@ const I = {
   info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.500M12 7.500v.1"/></svg>',
   play:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5h18v14H3zM10 8.500v7l5.500-3.500z" fill-rule="evenodd"/></svg>',
   yt:'<svg viewBox="0 0 34 24" aria-hidden="true"><rect width="34" height="24" rx="6.500" fill="#e62117"/><path fill="#fff" d="M13.500 6.500v11l9.500-5.500z"/></svg>',
+  food:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8c-2-2-7-1.500-7 4 0 5 3.500 8.500 5.500 8.500.8 0 1-.5 1.500-.5s.7.5 1.500.5c2 0 5.500-3.500 5.500-8.500 0-5.500-5-6-7-4zM12 8c0-2 1-4 3-4.500"/></svg>',
+  flag:'<svg viewBox="0 0 24 24" aria-hidden="true"><path class="fc" d="M6 4h13l-4 4.500 4 4.500H6z"/><path d="M6 3v18" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></svg>',
   page:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 3.500h14v17H5zM8.500 8h7M8.500 12h7M8.500 16h4"/></svg>'
 };
 const DOW = ["воскресенье","понедельник","вторник","среда","четверг","пятница","суббота"];
@@ -39,7 +41,7 @@ function clean(raw){
     set:{theme:["auto","light","dark"].includes(set.theme) ? set.theme : "auto", pal:PALS.some(p => p[0] === set.pal) ? set.pal : "pool", sound:set.sound !== false, voice:set.voice === true, vib:set.vib !== false},
     adj:[-1, 0, 1].includes(r.adj) ? r.adj : 0, adjAt:num(r.adjAt, 0, 1e6) ? r.adjAt : 0,
     cycle:isDate(r.cycle) ? Plan.monday(r.cycle) : Plan.cycleStart(today),
-    camp:isDate(r.camp) ? r.camp : null, campShift:r.campShift === true,
+    camp:isDate(r.camp) ? r.camp : null, cyclePrev:isDate(r.cyclePrev) ? r.cyclePrev : null,
     chk:flags(r.chk), done:flags(r.done), tests,
     log:(Array.isArray(r.log) ? r.log : []).filter(e => e && isDate(e.d) && typeof e.k === "string" && [...WEEK, ...CAMP].some(d => d.id === e.id))
       .map(e => ({d:e.d, k:e.k, id:e.id, t:String(e.t || "").slice(0, 80), min:num(e.min, 1, 600) ? Math.round(e.min) : 1, r:[0, 1, 2].includes(e.r) ? e.r : null})),
@@ -152,7 +154,7 @@ function work(){
     const id = k + ":" + it.key, on = !pv && !!S.chk[id];
     return `<li class="row${on ? " on" : ""}"><button class="rx" data-ex="${it.id}"><span class="thumb">${Figure.still(it.id)}</span><span class="rn">${EX[it.id].n}${it.note ? `<small>${it.note}</small>` : ""}</span></button><span class="dose">${Plan.doseText(it.d)}</span>${pv ? "" : `<label class="ck"><input type="checkbox" data-chk="${id}"${on ? " checked" : ""} aria-label="Сделано: ${esc(EX[it.id].n)}"><span>${I.tick}</span></label>`}</li>`;
   }).join("")}</ul>${b.tip ? `<p class="tip">${b.tip}</p>` : ""}</section>`).join("");
-  return `<p class="when">${when}${d.when && !d.daily ? ". " + d.when : ""}</p><h1>${d.title}</h1><p class="meta"><b>${minText(Plan.minutes(blocks))}</b>, нагрузка ${d.lvl === "старты" ? "соревновательная" : d.lvl === "отдых" ? "минимальная" : d.lvl}${d.pool ? ". Потом бассейн в 19:30" : ""}</p><div class="cta">${cta}</div>${gearNote()}${rows}`;
+  return `<p class="when">${when}${d.when && !d.daily ? ". " + d.when : ""}</p><h1>${d.title}</h1><p class="meta"><b>${minText(Plan.minutes(blocks))}</b>, нагрузка ${d.lvl === "старты" ? "соревновательная" : d.lvl === "отдых" ? "минимальная" : d.lvl}${d.pool ? ". Потом бассейн в 19:30" : ""}</p>${d.daily ? "" : `<button class="foodb" data-act="food">${I.food}<span>Что съесть ${dt === today ? "сегодня" : "в этот день"}</span></button>`}<div class="cta">${cta}</div>${gearNote()}${rows}`;
 }
 function gearNote(){
   if(S.gear.asked) return "";
@@ -215,10 +217,11 @@ function parseVal(t, str){
 }
 const bestOf = t => { const l = S.tests[t.id] || []; return l.length ? l.reduce((b, e) => (t.low ? e.v < b.v : e.v > b.v) ? e : b) : null; };
 function addTest(t, v){
-  const old = bestOf(t), l = S.tests[t.id] = S.tests[t.id] || [], same = l.find(e => e.d === today);
-  if(same){ if(t.low ? v < same.v : v > same.v) same.v = v; } else l.push({d:today, v});
+  const b = bestOf(t), old = b ? b.v : null, l = S.tests[t.id] = S.tests[t.id] || [], same = l.find(e => e.d === today), better = x => t.low ? v < x : v > x;
+  if(same && !better(same.v)){ if(v !== same.v){ toast(`Сегодня уже есть результат лучше: ${valText(t, same.v)}`); return; } }
+  else if(same) same.v = v; else l.push({d:today, v});
   save();
-  const rec = old && (t.low ? v < old.v : v > old.v);
+  const rec = old !== null && better(old);
   toast(rec ? `Новый рекорд: ${valText(t, v)}` : `Записано: ${valText(t, v)}`);
 }
 function spark(t){
@@ -282,9 +285,22 @@ function importData(){
   f.click();
 }
 
-/* ================= Правила ================= */
+/* ================= Еда и правила ================= */
+const foodOf = d => FOOD.days[d.lvl === "старты" ? "race" : d.pool ? "pool" : "dry"];
+const pairs = list => `<ul class="rules">${list.map(r => `<li><b>${r[0]}</b><span class="dim">${r[1]}</span></li>`).join("")}</ul>`;
+function openFood(d){ const f = foodOf(d); openSheet(f.t, pairs(f.rows) + '<p class="dim small" style="margin-top:14px">Что ещё важно и какие продукты мешают — в разделе «Еда».</p>'); }
+let foodSeg = "flags";
+function renderFood(){
+  const seg = `<div class="seg" role="group" aria-label="Что показать">${[["flags", "Зло пловца"], ["menu", "Что и когда есть"]].map(([k, n]) => `<button data-food="${k}" aria-pressed="${k === foodSeg}">${n}</button>`).join("")}</div>`;
+  const flags = () => `<h1>Зло пловца</h1><p class="dim">Что мешает плыть быстро, что можно и сколько. Один бургер результат не сломает, ломают привычки и пустой желудок.</p>
+    <div class="jump">${FLAGS.map(g => `<button data-jump="${g.id}" class="f-${g.id}">${I.flag}${g.c}</button>`).join("")}</div>
+    ${FLAGS.map(g => `<section class="flg f-${g.id}" id="f-${g.id}"><div class="pen" aria-hidden="true"></div><h2 tabindex="-1">${g.t}</h2><p class="dim">${g.d}</p><ul>${g.items.map(([n, why, norm, swap]) => `<li><b>${n}</b><span class="dim">${why}</span><span class="nrm"><i>Норма</i><span>${norm}</span></span>${swap ? `<span class="nrm"><i>Вместо</i><span>${swap}</span></span>` : ""}</li>`).join("")}</ul></section>`).join("")}
+    <p class="dim small" style="margin-top:22px">Норма сахара — рекомендация Всемирной организации здравоохранения. Остальные нормы — простые ориентиры, а не строгий закон. Если есть аллергия или болезнь, слушай врача.</p>`;
+  const menu = () => `<h1>Что и когда есть</h1><p class="dim">Открой свой день. Эта же подсказка есть в плане, под названием тренировки.</p>${Object.values(FOOD.days).map((f, i) => `<details class="vd"${i ? "" : " open"}><summary>${f.t}</summary>${pairs(f.rows)}</details>`).join("")}<section class="sec"><h2>Главные правила</h2>${pairs(FOOD.base)}</section>`;
+  $("#v-food").innerHTML = seg + (foodSeg === "flags" ? flags() : menu());
+}
 function renderRules(){
-  $("#v-rules").innerHTML = `<h1>Правила</h1><ul class="rules">${RULES.map(r => `<li><b>${r[0]}</b><span class="dim">${r[1]}</span></li>`).join("")}</ul>
+  $("#v-rules").innerHTML = `<h1>Правила</h1>${pairs(RULES)}
     <section class="sec"><h2>Что понадобится</h2><ul class="kit">${KIT.map(k => `<li>${k[0]}</li>`).join("")}</ul></section>
     <section class="sec"><h2>Как пользоваться</h2><ul class="rules">
     <li><b>Режим тренировки</b><span class="dim">Кнопка «Начать тренировку» ведёт по шагам: показывает упражнение, считает время и отдых, сама ставит отметки. Можно выйти и продолжить с того же места.</span></li>
@@ -299,7 +315,7 @@ function show(d){ if(d.open) return; d.showModal(); stack.push(d); history.pushS
 const back = () => { if(stack.length) history.back(); };
 function closeTop(){
   const d = stack.pop(); d.close();
-  if(d === sheet){ stopFig(); stopFig = () => {}; sheet.innerHTML = ""; }
+  if(d === sheet){ stopFig(); stopFig = () => {}; sheet.innerHTML = ""; R.release(); }
   if(d === player) R.leave();
 }
 /* Кнопка «Назад» телефона закрывает окно, а не сайт */
@@ -390,7 +406,7 @@ function openTimer(){
 
 /* ================= Режим тренировки ================= */
 const R = (() => {
-  let st = [], day = null, i = 0, ms = 0, seg = 0, paused = false, endAt = 0, left = 0, tick = null, lastS = -1, stop = () => {}, lock = null, ac = null, mode = "", watch = 0, busy = false;
+  let st = [], day = null, i = 0, ms = 0, seg = 0, paused = false, endAt = 0, left = 0, tick = null, lastS = -1, stop = () => {}, lock = null, ac = null, mode = "", watch = 0, held = false;
   const now = () => Date.now();
   const total = () => ms + (seg ? now() - seg : 0);
   function audio(){ if(!S.set.sound) return; try{ ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if(ac.state !== "running") ac.resume(); }catch(e){ ac = null; } }
@@ -417,7 +433,7 @@ const R = (() => {
   function leave(){ remember(); clearInterval(tick); tick = null; stop(); seg = 0; mode = ""; if(lock) lock.release(); if(window.speechSynthesis) speechSynthesis.cancel(); player.innerHTML = ""; if(day) renderAll(); }
 
   function enter(){
-    const s = st[i]; paused = false; lastS = -1; watch = 0; busy = false;
+    const s = st[i]; paused = held = false; lastS = -1; watch = 0; if(!seg) seg = now();
     if(s.sec) endAt = now() + s.sec * 1000;
     if(s.type === "work"){ beep(990, .35); buzz(220); say(`${title(s)}. ${s.side || ""} ${s.sec ? s.sec + " секунд" : s.reps.max ? "на максимум" : s.reps.n}`); }
     else { beep(520, .3); buzz(110); const n = nextWork(i); say(s.type === "rest" ? `Отдых. Дальше ${n ? title(n) : ""}` : `Приготовься. ${n ? title(n) : ""} ${n && n.side || ""}`); }
@@ -472,7 +488,7 @@ const R = (() => {
     const t = testOf(s);
     if(t && t.u === "с"){
       if(!watch){ watch = now(); $("#pmain").textContent = "Стоп"; beep(990, .3); return; }
-      const v = Math.round((now() - watch) / 1000); watch = 0; if(v >= t.min) addTest(t, v); go(1); return;
+      const v = Math.round((now() - watch) / 1000); watch = 0; if(v >= t.min && v <= t.max) addTest(t, v); else toast(`Не записано: считается от ${t.min} до ${t.max} с`); go(1); return;
     }
     if(t){ const val = $("#pin").value; if(val.trim()){ const r = parseVal(t, val); if(r.err){ $(".cue", player).textContent = r.err; $("#pin").focus(); return; } addTest(t, r.v); } }
     go(1);
@@ -497,11 +513,17 @@ const R = (() => {
   player.addEventListener("keydown", e => { if(e.key === "Enter" && e.target.id === "pin"){ e.preventDefault(); main(); } });
   document.addEventListener("visibilitychange", () => { if(player.open && document.visibilityState === "visible"){ wake(); if(ac && ac.state !== "running") ac.resume(); loop(); } });
   /* Подсказка поверх тренировки: время на паузе, пока читаешь */
-  return {open, leave, audio, hold(){ if(player.open && st[i] && st[i].sec && !paused && mode !== "end" && st[i].type !== "rest") main(); }};
+  function hold(){
+    const s = st[i]; if(!player.open || !s || !s.sec || paused || mode === "end") return;
+    if(s.type === "rest"){ left = Math.max(0, endAt - now()); paused = held = true; } else main();
+  }
+  /* Отдых сам идёт дальше, когда подсказку закрыли */
+  function release(){ if(!held) return; held = paused = false; endAt = now() + left; loop(); }
+  return {open, leave, audio, hold, release};
 })();
 
 /* ================= Разделы ================= */
-const TABS = {plan:renderPlan, ex:renderEx, vid:renderVid, progress:renderProgress, rules:renderRules};
+const TABS = {plan:renderPlan, ex:renderEx, vid:renderVid, progress:renderProgress, food:renderFood, rules:renderRules};
 const tab = () => { const h = location.hash.slice(1); return TABS[h] ? h : "plan"; };
 let shown = "";
 function route(){
@@ -516,7 +538,7 @@ addEventListener("hashchange", route);
 /* ================= События ================= */
 function setWeek(n){
   /* сдвигаем начало цикла так, чтобы сейчас шла неделя n */
-  const c = pos().cycle; S.cycle = Plan.addDays(Plan.monday(today), -7 * ((c - 1) * 4 + n - 1)); view.week = n; save();
+  const c = pos().cycle; S.cycle = Plan.addDays(Plan.monday(today), -7 * ((c - 1) * 4 + n - 1)); S.cyclePrev = null; view.week = n; save();
 }
 const ACT = {
   close:back,
@@ -525,8 +547,13 @@ const ACT = {
   done(){ const d = dayBy(view.sel); setDone(d, true); renderPlan(); toast("Тренировка отмечена", "Отменить", () => { setDone(d, false); renderPlan(); }); },
   undone(){ const d = dayBy(view.sel), copy = JSON.stringify(S); setDone(d, false); renderPlan(); toast("Отметка снята", "Вернуть", () => { S = clean(JSON.parse(copy)); save(); renderPlan(); }); },
   "set-week"(){ const n = view.week; setWeek(n); renderPlan(); toast(`Теперь идёт неделя ${n}`); },
-  "camp-start"(){ if(!pos().before){ S.cycle = Plan.addDays(S.cycle, 7); S.campShift = true; } S.camp = today; save(); resetView(); renderPlan(); toast("Первый день — сегодня"); },
-  "camp-stop"(){ confirmSheet("Закончить неделю без бассейна?", "План вернётся к обычной неделе. Выполненные тренировки останутся в журнале.", "Закончить", () => { if(S.campShift && campDay() < 3) S.cycle = Plan.addDays(S.cycle, -7); S.camp = null; S.campShift = false; save(); resetView(); renderPlan(); }); },
+  "camp-start"(){
+    /* Неделю цикла, которую заняли каникулы, проходим после них */
+    const next = pos().before ? Plan.cycleStart(Plan.addDays(today, 8)) : Plan.addDays(S.cycle, 7);
+    if(next > S.cycle){ S.cyclePrev = S.cycle; S.cycle = next; }
+    S.camp = today; save(); resetView(); renderPlan(); toast("Первый день — сегодня"); },
+  "camp-stop"(){ confirmSheet("Закончить неделю без бассейна?", "План вернётся к обычной неделе. Выполненные тренировки останутся в журнале.", "Закончить", () => { if(S.cyclePrev && campDay() < 3) S.cycle = S.cyclePrev; S.camp = S.cyclePrev = null; save(); resetView(); renderPlan(); }); },
+  food(){ openFood(dayBy(view.sel)); },
   "gear-ok"(){ S.gear.asked = true; save(); renderPlan(); },
   "find-reset"(){ lib.q = ""; lib.cat = "all"; renderEx(); },
   share, export:exportData, import:importData,
@@ -537,6 +564,8 @@ document.addEventListener("click", ev => {
   if(d.tab){ if(d.tab === tab()){ ev.preventDefault(); scrollTo({top:0, behavior:"smooth"}); } return; }
   if(d.act){ if(ACT[d.act]) ACT[d.act](); return; }
   if(d.ex){ R.hold(); openEx(d.ex); return; }
+  if(d.food){ foodSeg = d.food; renderFood(); $(`[data-food="${d.food}"]`).focus(); return; }
+  if(d.jump){ const g = $("#f-" + d.jump); g.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); $("h2", g).focus({preventScroll:true}); return; }
   if(d.day){ view.sel = d.day; renderPlan(); return; }
   if(d.mode){ view.mode = d.mode; if(d.mode === "camp"){ view.sel = campOn() ? CAMP[campDay()].id : "c1"; } else { view.sel = WEEK[dowIndex()].id; view.week = pos().week; } renderPlan(); return; }
   if(d.week){ view.week = +d.week; renderPlan(); return; }
